@@ -4,20 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 {% unless site.search_engines %}<meta name="robots" content="noindex">{% endunless %}
-<title>{% if page.url == '/' %}{{ site.title | escape }}{% else %}{{ page.title | escape }} - {{ site.title | escape }}{% endif %}</title>
+{% capture title %}{% if page.url == '/' %}{{ site.title | escape }}{% else %}{{ page.title | replace: " - ", "–" | replace: "'", "’" | escape }} | {{ site.title | escape }}{% endif %}{% endcapture %}<title>{{ title }}</title>
 <meta name="description" content="{{ site.description | escape }}">
+<meta property="og:title" content="{{ title }}"><meta property="og:description" content="{{ site.description | escape }}">
 <link rel="icon" href="{{ '/assets/icon.svg' | relative_url }}" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;700&family=Gabarito:wght@600;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400..700&family=Source+Serif+4:opsz,wght@8..60,400&display=swap">
 <link rel="stylesheet" href="{{ '/assets/style.css' | relative_url }}">
 </head>
-<body{% if page.url == '/' %} class="is-home"{% endif %}>
+<body>
 <a class="skip" href="#main">Skip to content</a>
-<header><div class="wrap">{% unless page.url == '/' %}<a class="logo" href="{{ '/' | relative_url }}">{% include wordmark.html size="mark" %}</a>{% endunless %}<nav aria-label="Main">{% include nav.html %}</nav></div></header>
+<header><div class="wrap"><a class="name" href="{{ '/' | relative_url }}" aria-label="Mike Roquim, home page">{% include wordmark.html %}</a><nav aria-label="Main">{% include nav.html %}</nav></div></header>
 <main id="main">
 {{ content }}
 </main>
-<footer class="sky"><div class="wrap">{% include wordmark.html size="footmark" %}<nav aria-label="Footer">{% include nav.html %}</nav><p>Copyright 2001 Michael Glenn T. Roquim</p></div></footer>
+{% unless page.layout == "sky" %}<footer><div class="wrap"><div><p class="name">{% include wordmark.html %}</p><p>Copyright 2001 Michael Glenn T. Roquim</p></div>{% for p in site.pages %}{% if p.layout == 'home' %}<div class="about"><p>{{ p.statement | replace: "'", "’" | escape }}</p><p>{{ p.note | escape }}</p></div>{% endif %}{% endfor %}</div></footer>{% endunless %}
 <script src="{{ '/assets/site.js' | relative_url }}"></script>
 </body>
 </html>

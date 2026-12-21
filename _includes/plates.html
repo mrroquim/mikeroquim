@@ -1,0 +1,3 @@
+{% assign recipes = site.recipes | sort: "title" %}<ul class="plates {{ include.look }}">
+{% for r in recipes %}{% unless r.url == page.url %}  <li><a href="{{ r.url | relative_url }}">{% include plate.html recipe=r %}<span>{{ r.title | replace: "'", "’" | escape }}</span></a></li>
+{% endunless %}{% endfor %}{% include to-come.html %}</ul>

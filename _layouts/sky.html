@@ -1,0 +1,11 @@
+---
+layout: default
+---
+{% assign families = site.families | sort: "order" %}
+<div class="skypage">
+  <div class="skyhead"><h1>{{ page.title | escape }}</h1><form role="search"><label for="sky-who">Find a name</label><input id="sky-who" type="search" autocomplete="off"><output id="sky-found" for="sky-who"></output></form></div>
+  <div class="skyview"><svg id="sky" role="group" aria-label="The whole family as one sky"></svg>
+  <div id="card" aria-live="polite"></div>
+  <div class="zoom"><button type="button" data-zoom="1.45" aria-label="Zoom in">+</button><button type="button" data-zoom="0.69" aria-label="Zoom out">−</button><button type="button" data-zoom="0" class="all">Show all</button></div></div>
+</div>
+<script type="application/json" id="families">[{% for f in families %}{% unless forloop.first %},{% endunless %}{"title":{{ f.title | jsonify }},"url":{{ f.url | relative_url | jsonify }},"founders":{{ f.founders | jsonify }},"branches":{{ f.branches | jsonify }},"children":{{ f.children | jsonify }},"highlight":{{ f.highlight | jsonify }}}{% endfor %}]</script>

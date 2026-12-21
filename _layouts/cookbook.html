@@ -1,9 +1,7 @@
 ---
 layout: default
 ---
-<section class="cook top"><div class="wrap">
-  <h1 class="small">Cookbook</h1>
-  <p class="quote">{{ page.quote | escape }}</p>
-  {% include recipe-rows.html %}
-</div>{% include to-come.html %}</section>
-<section class="prose"><div class="wrap">{{ content }}</div></section>
+<section class="cook"><div class="wrap">
+  <div class="intro"><div><h1>Cookbook</h1><p class="serif">{{ page.quote | replace: "'", "’" | escape }}</p></div><div class="prose">{{ content }}</div></div>
+  {% include plates.html %}
+</div></section>

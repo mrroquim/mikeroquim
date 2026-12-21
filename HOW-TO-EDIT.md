@@ -46,7 +46,7 @@ ingredients:
 2. Second step.
 ```
 
-The small pictures beside the ingredients appear by themselves.
+The small pictures beside the ingredients, and the plate, appear by themselves.
 
 When the title matches a dish on the "Recipes to come" list, the dish leaves that list by itself.
 
@@ -91,3 +91,11 @@ Anyone in the world can read this site, and old versions stay visible even after
 ## If something looks wrong
 
 Open the file, click **History**, and look at the last version that worked. Copy it back, or ask your AI assistant to undo the last change.
+
+### The star charts
+
+The star charts draw themselves from the `_families` folder. Add a name to a family file and its star appears, both in that family's chart and in the whole family sky at `/family/sky/`. Spell a person's name the same way in every file, because that is how the sky knows they are the same person.
+
+### Letting people send you things
+
+To show a "Send Mike a photo or a recipe" button on the home page, open `_config.yml` and put a link, such as a Google Form, after `contribute_link:`.

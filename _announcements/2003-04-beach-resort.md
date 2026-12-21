@@ -2,6 +2,8 @@
 title: "Roquim's Beach Resort"
 date: 2003-04-01
 original: true
+kind: trip
+line: "Visit ROQUIM'S Resort at Cabangan, Zambales."
 photo: /assets/beach-resort.jpg
 photo_description: "A palm tree leaning over a white beach and bright blue sea"
 ---

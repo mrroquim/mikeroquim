@@ -1,7 +1,7 @@
 ---
 layout: default
 ---
-<section class="dish"><div class="wrap"><a class="back" href="{{ '/cookbook/' | relative_url }}">Cookbook</a><h1>{{ page.title | escape }}</h1></div></section>
+<section class="cook dish"><div class="wrap"><div><p class="back"><a href="{{ '/cookbook/' | relative_url }}">Cookbook</a></p><h1>{{ page.title | replace: "'", "’" | escape }}</h1></div>{% include plate.html recipe=page %}</div></section>
 <section class="method"><div class="wrap">
   <div class="ing"><h2>Ingredients</h2>
   <ul>{% for i in page.ingredients %}{% capture id %}a{{ forloop.index }}{% endcapture %}{% include ingredient.html text=i id=id %}{% endfor %}</ul>
@@ -12,4 +12,4 @@ layout: default
   {{ content }}
   </div>
 </div></section>
-<section class="cook"><div class="wrap"><h2>More from the cookbook</h2>{% include recipe-rows.html %}</div>{% include to-come.html %}</section>
+<section class="cook more-dishes"><div class="wrap"><h2>More from the cookbook</h2>{% include plates.html look="small" %}</div></section>

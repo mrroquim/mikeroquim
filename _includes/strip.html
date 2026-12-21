@@ -1,0 +1,4 @@
+<ul class="key"><li class="birthday">Birthday</li><li class="farewell">Farewell</li><li class="trip">Trip</li><li class="gathering">Gathering</li></ul>
+<ol id="strip">
+{% for a in site.announcements %}{% if a.original %}  <li data-month="{{ a.date | date: "%Y-%m" }}" data-kind="{{ a.kind }}"{% if a.by %} data-by="{{ a.by | escape }}"{% endif %}{% if a.featured %} data-first="1"{% endif %}><h3>{{ a.title | replace: "'", "’" | escape }}</h3><p>{{ a.line | replace: "'", "’" | escape }}</p></li>
+{% endif %}{% endfor %}</ol>

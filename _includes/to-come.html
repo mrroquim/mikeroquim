@@ -1,6 +1,2 @@
-{% assign have = site.recipes | map: "title" %}
-{% capture items %}{% for d in site.data.dishes %}{% unless have contains d %}<li>{{ d | escape }}</li>{% endunless %}{% endfor %}{% endcapture %}
-{% if items != "" %}
-<div class="ticker"><div class="ticker-head"><h3>Recipes to come</h3><button type="button" id="pause" aria-pressed="false">Pause</button></div>
-<div class="belt"><ul>{{ items }}</ul><ul aria-hidden="true">{{ items }}</ul></div></div>
+{% assign have = site.recipes | map: "title" %}{% assign n = 0 %}{% capture dishes %}{% for d in site.data.dishes %}{% unless have contains d %}{% assign n = n | plus: 1 %}{% if n > 1 %}, {% endif %}{{ d | escape }}{% endunless %}{% endfor %}{% endcapture %}{% if n > 0 %}  <li><svg class="empty" viewBox="0 0 200 200" aria-hidden="true"><g class="ln" fill="none" stroke-dasharray="1 11"><circle cx="100" cy="100" r="97"/><circle cx="100" cy="100" r="74"/></g><text x="100" y="124" text-anchor="middle">{{ n }}</text></svg><details><summary>Recipes to come</summary><p>{{ dishes }}</p></details></li>
 {% endif %}

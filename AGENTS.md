@@ -22,10 +22,11 @@ If Mike's request includes any of these, leave it out, put a marker such as `[ph
 |---|---|---|
 | Greeting | `index.md` | |
 | Recipe | `_recipes/<name>.md` | `title`, `summary`, `ingredients`; steps as a numbered list. A second part uses `extra_title` and `extra_ingredients` |
-| Announcement | `_announcements/<year>-<month>-<name>.md` | `title`, `date`, optional `by`, `photo` and `photo_description`. Don't set `original` or `home` on new ones |
+| Announcement | `_announcements/<year>-<month>-<name>.md` | `title`, `date`, optional `by`, `photo` and `photo_description`. Don't set `original`, `kind`, `line` or `featured` on new ones; they belong to the 2001–2003 announcements |
 | Poem | `_poems/<name>.md` | `title`, optional `by`; a line of `quote` shows on the home page. Line breaks are kept |
 | Family | `_families/<name>.md` | `founders`, `branches` (`parent`, `spouse`, `children`) or `children`, optional `photo` and `photo_description` |
 | Dishes with no recipe | `_data/dishes.yml` | A dish disappears from the site once a recipe has the same title |
+| Plate drawings | `_data/plates.yml` | Optional. A recipe not listed gets a plate made from its ingredients |
 | Ingredient pictures | `_data/ingredient_icons.yml` | Chosen by matching words in the ingredient. New drawings go in `assets/ingredients.svg` |
 | Photos | `assets/` | Remove location data first, and always write a `photo_description` |
 
@@ -36,5 +37,7 @@ If Mike's request includes any of these, leave it out, put a marker such as `[ph
 - Templates are in `_layouts` and `_includes`; styles are in `assets/style.css`. Leave them alone for content changes.
 - Links inside templates need `| relative_url`, because the site lives under `/mikeroquim`.
 - The starry background, the eclipse in the name, the orange cookbook and the diamond bullets come from the original site. Keep them.
-- The star charts are drawn by `assets/site.js` from the family files. Adding a name to a file adds its star.
+- Each part has its own color: family navy and pale teal, cookbook orange, announcements yellow, poems pink. Color or an underline on text means it is a link.
+- The round star charts are drawn by `assets/site.js` from the family files. Adding a name to a file adds its star. Pointing at or tapping a couple zooms in and fans out their children.
+- `/family/sky/` joins every family file into one sky. People are matched by first name, last name, middle initial and Jr./Sr./III, so spell a person the same way in each file.
 - Check changes at phone width. Mike's visitors include older relatives, so keep text large and high in contrast.

@@ -1,0 +1,48 @@
+# How each recipe's plate is laid: [drawing, across, down, size, turn]. A plate is 200 wide and 200 tall.
+# You never have to add anything here. A recipe that isn't listed gets a plate made from its ingredients.
+# The drawings are in assets/ingredients.svg.
+- dish: "Buttered Shrimp Royale"
+  color: "#ffd08a"
+  items:
+    - [shrimp, 146.0, 100.0, 1.02, 60]
+    - [shrimp, 123.0, 139.8, 1.02, 120]
+    - [shrimp, 77.0, 139.8, 1.02, 180]
+    - [shrimp, 54.0, 100.0, 1.02, 240]
+    - [shrimp, 77.0, 60.2, 1.02, 300]
+    - [shrimp, 123.0, 60.2, 1.02, 360]
+    - [garlic, 90, 100, 0.6, 0]
+    - [chilli, 112, 100, 0.5, 10]
+- dish: "Buttered Tahong"
+  color: "#ffe9a6"
+  items:
+    - [mussel, 139.8, 123.0, 0.98, 75]
+    - [mussel, 100.0, 146.0, 0.98, 135]
+    - [mussel, 60.2, 123.0, 0.98, 195]
+    - [mussel, 60.2, 77.0, 0.98, 255]
+    - [mussel, 100.0, 54.0, 0.98, 315]
+    - [mussel, 139.8, 77.0, 0.98, 375]
+    - [chilli, 94, 98, 0.62, 0]
+    - [garlic, 114, 108, 0.46, 10]
+- dish: "Fish Fillet w/ Blackbean Sauce and Tofu"
+  color: "#cfe6e6"
+  items:
+    - [fish, 92, 78, 2.35, -6]
+    - [tofu, 66, 136, 1.05, 0]
+    - [tofu, 106, 146, 1.05, 0]
+    - [beans, 146, 122, 0.85, 0]
+- dish: "Pinaputok na Pla-Pla"
+  color: "#dff3d6"
+  items:
+    - [leek, 88, 52, 0.95, -20]
+    - [tomato, 124, 50, 0.72, 0]
+    - [fish, 98, 102, 2.6, -6]
+    - [onion, 82, 152, 0.85, 0]
+    - [tomato, 122, 150, 0.8, 0]
+- dish: "Sizzling Squid (Pusit)"
+  color: "#fbd3e6"
+  items:
+    - [bell-pepper, 140, 62, 0.95, 8]
+    - [squid, 80, 80, 1.8, -24]
+    - [squid, 128, 122, 1.6, 24]
+    - [carrot, 84, 146, 1, 10]
+    - [celery, 52, 124, 0.7, -20]

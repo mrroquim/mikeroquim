@@ -1,1 +1,0 @@
-<article><h3>{{ include.item.title | escape }}</h3>{{ include.item.content | markdownify }}<p class="when">{% if include.item.by %}{{ include.item.by | escape }}, {% endif %}{{ include.item.date | date: "%B %Y" }}</p></article>

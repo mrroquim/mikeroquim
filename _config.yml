@@ -6,6 +6,9 @@ baseurl: /mikeroquim
 # false asks Google and other search engines not to list the site. Change to true to let them.
 search_engines: false
 
+# Where "Send Mike a photo or a recipe" goes, such as a Google Form. The button stays hidden while this is empty.
+contribute_link:
+
 collections:
   recipes:
     output: true
