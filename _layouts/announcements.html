@@ -1,0 +1,13 @@
+---
+layout: default
+---
+{% assign all = site.announcements | reverse %}{% assign fresh = 0 %}{% for a in all %}{% unless a.original %}{% assign fresh = fresh | plus: 1 %}{% endunless %}{% endfor %}
+<section class="board"><div class="wrap">
+  <h1>Announcements</h1>
+  {% if fresh > 0 %}<div class="log">{% for a in all %}{% unless a.original %}{% include announcement-row.html item=a %}{% endunless %}{% endfor %}</div>{% endif %}
+  <h2>From the original site, 2001 to 2003</h2>
+  <div class="log">{% for a in all %}{% if a.original %}{% include announcement-row.html item=a %}{% endif %}{% endfor %}</div>
+</div></section>
+<section class="albums"><div class="wrap"><h2>Photo albums</h2><p>These albums were on the original site.</p>
+  <ul>{% for a in site.data.albums %}<li>{{ a | escape }} <span class="gone">(no longer online)</span></li>{% endfor %}</ul>
+</div></section>

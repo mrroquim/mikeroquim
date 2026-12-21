@@ -1,0 +1,6 @@
+---
+layout: default
+---
+<section class="poems"><div class="wrap"><h1>Poems</h1>
+{% for p in site.poems %}<article><h2>{{ p.title | escape }}</h2><div>{{ p.content | markdownify }}{% if p.by %}<p class="when">{{ p.by | escape }}</p>{% endif %}</div></article>{% endfor %}
+</div></section>

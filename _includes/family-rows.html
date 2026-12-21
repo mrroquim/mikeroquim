@@ -1,0 +1,6 @@
+{% assign families = site.families | sort: "order" %}
+<ul class="rows">
+{% for f in families %}{% unless f.url == page.url %}
+  <li><a href="{{ f.url | relative_url }}"><b>{{ f.title | escape }}</b><span>{% include family-count.html family=f %} names</span>{% include arrow.html %}</a></li>
+{% endunless %}{% endfor %}
+</ul>

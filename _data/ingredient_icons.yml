@@ -1,0 +1,74 @@
+# Which picture goes beside which ingredient. The first line with a matching word wins; anything else gets a bowl.
+# The pictures are in assets/ingredients.svg.
+- icon: bowl
+  words: [eggplant, peanut, coconut]
+- icon: soda
+  words: [tru-orange, soda]
+- icon: dark-sauce
+  words: [oyster sauce, soy sauce, vinegar]
+- icon: fish-sauce
+  words: [fish sauce, patis]
+- icon: hot-sauce
+  words: [chilli sauce, chili sauce, hotsauce, hot sauce]
+- icon: ketchup
+  words: [catsup, ketchup, tomato sauce]
+- icon: oil
+  words: [cooking oil, olive oil, vegetable oil]
+- icon: wine
+  words: [wine]
+- icon: leek
+  words: [leek, spring onion]
+- icon: beans
+  words: [beans]
+- icon: bell-pepper
+  words: [bell pepper]
+- icon: pepper
+  words: [black pepper, peppercorn]
+- icon: shrimp
+  words: [shrimp, prawn, hipon]
+- icon: squid
+  words: [squid, pusit]
+- icon: mussel
+  words: [tahong, mussel]
+- icon: fish
+  words: [fish, pla-pla, tilapia, bangus, tanigue, lapu-lapu]
+- icon: tofu
+  words: [tofu, tokwa]
+- icon: egg
+  words: [egg]
+- icon: flour
+  words: [flour, cornstarch]
+- icon: butter
+  words: [butter, margarine]
+- icon: garlic
+  words: [garlic]
+- icon: onion
+  words: [onion]
+- icon: tomato
+  words: [tomato]
+- icon: celery
+  words: [celery]
+- icon: carrot
+  words: [carrot]
+- icon: lemon
+  words: [lemon, calamansi]
+- icon: chilli
+  words: [chilli, chili, sili]
+- icon: seasoning
+  words: [seasoning, magic sarap]
+- icon: salt
+  words: [salt]
+- icon: sugar
+  words: [sugar]
+- icon: water
+  words: [water, broth]
+- icon: meat
+  words: [beef, pork, steak, goat, kambing, oxtail, liver]
+- icon: chicken
+  words: [chicken]
+- icon: mushroom
+  words: [mushroom]
+- icon: potato
+  words: [potato]
+- icon: pepper
+  words: [pepper]

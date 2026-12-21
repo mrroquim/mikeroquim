@@ -1,0 +1,35 @@
+title: Mike Roquim
+description: The family homepage of Michael Glenn T. Roquim, first made in 2001.
+url: https://mrroquim.github.io
+baseurl: /mikeroquim
+
+# false asks Google and other search engines not to list the site. Change to true to let them.
+search_engines: false
+
+collections:
+  recipes:
+    output: true
+    permalink: /cookbook/:name/
+  families:
+    output: true
+    permalink: /family/:name/
+  poems:
+    output: false
+  announcements:
+    output: false
+
+defaults:
+  - scope: { path: "", type: recipes }
+    values: { layout: recipe }
+  - scope: { path: "", type: families }
+    values: { layout: family }
+
+# Show announcements dated in the future too.
+future: true
+
+markdown: kramdown
+kramdown:
+  input: GFM
+  hard_wrap: true
+
+exclude: [README.md, HOW-TO-EDIT.md, AGENTS.md, CLAUDE.md]

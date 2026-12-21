@@ -1,0 +1,1 @@
+{% assign f = include.family %}<svg class="skymap" viewBox="-15 -15 670 670" aria-hidden="true" data-founders="{{ f.founders | jsonify | escape }}" data-branches="{{ f.branches | jsonify | escape }}" data-children="{{ f.children | jsonify | escape }}" data-mark="{{ f.highlight | escape }}"{% if include.jump %} data-jump="1"{% endif %}></svg>

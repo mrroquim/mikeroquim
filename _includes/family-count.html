@@ -1,0 +1,1 @@
+{% assign n = 0 %}{% for c in include.family.founders %}{% assign n = c.names | size | plus: n %}{% endfor %}{% for b in include.family.branches %}{% assign n = b.children | size | plus: n | plus: 1 %}{% if b.spouse %}{% assign n = n | plus: 1 %}{% endif %}{% endfor %}{% assign n = include.family.children | size | plus: n %}{{ n }}

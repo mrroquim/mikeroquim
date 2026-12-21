@@ -1,0 +1,6 @@
+<ul class="rows two">
+{% assign recipes = site.recipes | sort: "title" %}
+{% for r in recipes %}{% unless r.url == page.url %}
+  <li><a href="{{ r.url | relative_url }}"><b>{{ r.title | escape }}</b><span>{{ r.summary | escape }}</span>{% include arrow.html %}</a></li>
+{% endunless %}{% endfor %}
+</ul>

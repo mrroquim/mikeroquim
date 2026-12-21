@@ -1,0 +1,44 @@
+---
+layout: default
+---
+<section class="hero sky"><div class="wrap">
+  {% include wordmark.html size="bigmark" %}
+  <div class="hero-grid">
+    <div><h1>Greetings</h1><p class="lead">{{ page.intro | escape }}</p></div>
+    <figure><img src="{{ page.photo | relative_url }}" width="575" height="387" alt="{{ page.photo_description | escape }}"><figcaption>{{ page.photo_caption | escape }}</figcaption></figure>
+  </div>
+</div></section>
+
+<section class="letter"><div class="wrap">
+  <p class="big">{{ page.statement | escape }}</p>
+  <div>{{ content }}<p class="when">{{ page.note | escape }}</p></div>
+</div></section>
+
+<section class="family sky"><div class="wrap split">
+  <div><h2>Family</h2>{% include family-rows.html %}</div>
+  {% include clan-map.html %}
+</div></section>
+
+<section class="cook"><div class="wrap">
+  <h2 class="small">Cookbook</h2>
+  {% for p in site.pages %}{% if p.layout == 'cookbook' %}<p class="quote">{{ p.quote | escape }}</p>{% endif %}{% endfor %}
+  {% include recipe-rows.html %}
+</div>{% include to-come.html %}</section>
+
+{% assign all = site.announcements | reverse %}{% assign shown = 0 %}
+<section class="news"><div class="wrap">
+  <div class="head"><h2>Announcements</h2><a class="more" href="{{ '/announcements/' | relative_url }}">See all announcements</a></div>
+  <div class="cols">
+  {% for a in all %}{% unless a.original %}{% if shown < 3 %}{% include announcement-card.html item=a %}{% assign shown = shown | plus: 1 %}{% endif %}{% endunless %}{% endfor %}
+  {% for a in all %}{% if a.original and a.home and shown < 3 %}{% include announcement-card.html item=a %}{% assign shown = shown | plus: 1 %}{% endif %}{% endfor %}
+  </div>
+</div></section>
+
+{% assign picked = false %}{% for p in site.poems %}{% if p.quote and picked == false %}{% assign picked = true %}
+<section class="poem"><div class="wrap">
+  <h2>{{ p.title | escape }}</h2>
+  <blockquote>{{ p.quote | escape }}</blockquote>
+  <p>{{ p.by | escape }}</p>
+  <p><a class="more" href="{{ '/poems/' | relative_url }}">Read the poems</a></p>
+</div></section>
+{% endif %}{% endfor %}

@@ -1,0 +1,2 @@
+{% assign text = include.text | downcase %}{% assign icon = "" %}{% for r in site.data.ingredient_icons %}{% if icon == "" %}{% for w in r.words %}{% if text contains w %}{% assign icon = r.icon %}{% endif %}{% endfor %}{% endif %}{% endfor %}{% if icon == "" %}{% assign icon = "bowl" %}{% endif %}
+<li><label for="{{ include.id }}"><input type="checkbox" id="{{ include.id }}"><svg class="pic" aria-hidden="true"><use href="{{ '/assets/ingredients.svg' | relative_url }}#{{ icon }}"/></svg><span>{{ include.text | escape }}</span></label></li>

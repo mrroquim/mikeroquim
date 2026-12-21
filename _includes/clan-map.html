@@ -1,0 +1,2 @@
+{% assign families = site.families | sort: "order" %}{% assign clan = families.first %}
+<a class="maplink" href="{{ clan.url | relative_url }}" aria-label="Open the {{ clan.title | escape }} family tree">{% include star-map.html family=clan %}</a>

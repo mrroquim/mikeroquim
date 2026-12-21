@@ -1,0 +1,9 @@
+---
+layout: default
+---
+<section class="cook top"><div class="wrap">
+  <h1 class="small">Cookbook</h1>
+  <p class="quote">{{ page.quote | escape }}</p>
+  {% include recipe-rows.html %}
+</div>{% include to-come.html %}</section>
+<section class="prose"><div class="wrap">{{ content }}</div></section>

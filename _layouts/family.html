@@ -1,0 +1,31 @@
+---
+layout: default
+---
+{% capture total %}{% include family-count.html family=page %}{% endcapture %}{% assign total = total | strip | plus: 0 %}
+{% capture plates %}
+  <div class="clusters">
+  {% for b in page.branches %}<section class="cluster" id="branch-{{ forloop.index }}"><div class="pair"><svg viewBox="-28 -28 56 56" aria-hidden="true">{% if b.spouse %}<circle class="orbit" r="21"/><use href="#star" transform="translate(15 -15) scale(.6)"/>{% endif %}<use href="#{% if b.parent == page.highlight %}sun-star{% else %}star{% endif %}" transform="scale(1.35)"/></svg><div><h2><span>{{ b.parent | escape }}</span></h2>{% if b.spouse %}<p>and <span>{{ b.spouse | escape }}</span></p>{% endif %}</div></div>{% if b.children %}{% include cluster.html children=b.children highlight=page.highlight %}{% endif %}</section>
+  {% endfor %}
+  {% if page.children %}<section class="cluster"><h2>Children</h2>{% include cluster.html children=page.children highlight=page.highlight %}</section>{% endif %}
+  </div>
+{% endcapture %}
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<radialGradient id="glow"><stop stop-color="#c9c9ff" stop-opacity=".6"/><stop offset="1" stop-color="#8a7bff" stop-opacity="0"/></radialGradient>
+<radialGradient id="glow-sun"><stop stop-color="#ff9900" stop-opacity=".75"/><stop offset="1" stop-color="#ff9900" stop-opacity="0"/></radialGradient>
+<g id="star"><circle r="17" fill="url(#glow)"/><path fill="#a9a9ff" transform="rotate(45) scale(.55)" d="M0-13Q1.6-1.6 13 0 1.6 1.6 0 13-1.6 1.6-13 0-1.6-1.6 0-13Z"/><path fill="#fff" d="M0-13Q1.6-1.6 13 0 1.6 1.6 0 13-1.6 1.6-13 0-1.6-1.6 0-13Z"/></g>
+<g id="sun-star"><circle r="19" fill="url(#glow-sun)"/><path fill="#ffc46b" transform="rotate(45) scale(.6)" d="M0-13Q1.6-1.6 13 0 1.6 1.6 0 13-1.6 1.6-13 0-1.6-1.6 0-13Z"/><path fill="#ff9900" d="M0-13Q1.6-1.6 13 0 1.6 1.6 0 13-1.6 1.6-13 0-1.6-1.6 0-13Z"/></g>
+</defs></svg>
+<section class="clan sky"><div class="wrap">
+  <div class="split">
+    <div>
+      <a class="back" href="{{ '/family/' | relative_url }}">Family</a>
+      <h1>{{ page.title | escape }}</h1>
+      <div class="roots">{% for c in page.founders %}<p>{% for n in c.names %}{% unless forloop.first %} <i>and</i> {% endunless %}<span>{{ n | escape }}</span>{% endfor %}</p>{% endfor %}</div>
+      {% if total > 10 %}<div class="finder"><label for="who">Find a name</label><input id="who" type="search" autocomplete="off"><output id="found" for="who">{{ total }} names</output></div>{% else %}{{ plates }}{% endif %}
+    </div>
+    {% include star-map.html family=page jump=true %}
+  </div>
+  {% if total > 10 %}{{ plates }}{% endif %}
+</div></section>
+{% if page.photo %}<section class="album"><div class="wrap"><img src="{{ page.photo | relative_url }}" alt="{{ page.photo_description | escape }}"></div></section>{% endif %}
+<section class="others"><div class="wrap"><h2>Other families</h2>{% include family-rows.html %}</div></section>

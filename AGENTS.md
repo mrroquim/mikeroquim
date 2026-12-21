@@ -1,0 +1,40 @@
+# Rules for AI assistants
+
+This is Mike Roquim's family homepage, first made in 2001. It is a Jekyll site that GitHub Pages builds automatically from the main branch. The repository and its full history are public.
+
+## Never add
+
+- Phone numbers, email addresses, postal addresses or birth dates, anywhere in the repository, including comments and commit messages.
+- Someone's age together with their birthday, or the exact day of a birthday.
+- Names or photos of people unless Mike says they agreed.
+
+If Mike's request includes any of these, leave it out, put a marker such as `[phone number removed]` where a sentence needs it, and tell him. A detail that has been committed stays in the history even after it is deleted, so check before committing.
+
+## Mike's words
+
+- Keep his wording, grammar, Taglish and jokes. Fix only clear misspellings, and tell him what you fixed.
+- Don't write content in his voice unless he asks for it.
+- Text marked `original: true` comes from the 2001–2003 site. Change it only when he asks.
+
+## Where things go
+
+| Content | File | Notes |
+|---|---|---|
+| Greeting | `index.md` | |
+| Recipe | `_recipes/<name>.md` | `title`, `summary`, `ingredients`; steps as a numbered list. A second part uses `extra_title` and `extra_ingredients` |
+| Announcement | `_announcements/<year>-<month>-<name>.md` | `title`, `date`, optional `by`, `photo` and `photo_description`. Don't set `original` or `home` on new ones |
+| Poem | `_poems/<name>.md` | `title`, optional `by`; a line of `quote` shows on the home page. Line breaks are kept |
+| Family | `_families/<name>.md` | `founders`, `branches` (`parent`, `spouse`, `children`) or `children`, optional `photo` and `photo_description` |
+| Dishes with no recipe | `_data/dishes.yml` | A dish disappears from the site once a recipe has the same title |
+| Ingredient pictures | `_data/ingredient_icons.yml` | Chosen by matching words in the ingredient. New drawings go in `assets/ingredients.svg` |
+| Photos | `assets/` | Remove location data first, and always write a `photo_description` |
+
+`HOW-TO-EDIT.md` has a copy-and-paste example of each.
+
+## Design
+
+- Templates are in `_layouts` and `_includes`; styles are in `assets/style.css`. Leave them alone for content changes.
+- Links inside templates need `| relative_url`, because the site lives under `/mikeroquim`.
+- The starry background, the eclipse in the name, the orange cookbook and the diamond bullets come from the original site. Keep them.
+- The star charts are drawn by `assets/site.js` from the family files. Adding a name to a file adds its star.
+- Check changes at phone width. Mike's visitors include older relatives, so keep text large and high in contrast.

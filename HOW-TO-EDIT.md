@@ -1,0 +1,93 @@
+# How to edit your site
+
+Every recipe, poem, announcement and family is one small text file. Change the file, save it, and the site updates itself in a minute or two. You can't break anything for good: GitHub keeps every old version.
+
+## The easy way: ask an AI assistant
+
+Tell it what you want in your own words. For example:
+
+> Add my Kare Kare recipe to the site. Here are the ingredients and steps...
+
+> Post an announcement: family reunion on May 3 at our house.
+
+The file `AGENTS.md` tells the assistant how the site works and what to leave out.
+
+## Doing it yourself on GitHub
+
+**To change something:** open the file, click the pencil, make your change, then click **Commit changes**.
+
+**To add something:** open the folder, click **Add file**, then **Create new file**. Give it a name ending in `.md`, paste in one of the examples below, change the words, then click **Commit changes**.
+
+| What | Where |
+|---|---|
+| Home page greeting | `index.md` |
+| Recipes | `_recipes` folder |
+| Announcements | `_announcements` folder |
+| Poems | `_poems` folder |
+| Families | `_families` folder |
+| Cookbook introduction | `cookbook.md` |
+| List of dishes with no recipe yet | `_data/dishes.yml` |
+
+Use small letters and dashes in file names, with no spaces: `kare-kare.md`.
+
+Keep the `---` lines and the words before each colon exactly as they are. If a line you write between the `---` lines has its own colon, put quotation marks around it, like `- "Sauce: 1 cup vinegar"`.
+
+### A new recipe
+
+```
+---
+title: "Kare Kare"
+summary: "Oxtail, peanut sauce, puso ng saging"
+ingredients:
+  - 1 kilo oxtail
+  - 1 cup peanut butter
+---
+1. First step.
+2. Second step.
+```
+
+The small pictures beside the ingredients appear by themselves.
+
+When the title matches a dish on the "Recipes to come" list, the dish leaves that list by itself.
+
+### A new announcement
+
+```
+---
+title: "Family reunion"
+date: 2027-05-03
+by: "Mike Roquim"
+---
+Write the announcement here.
+```
+
+New announcements appear above the old ones, newest first. The site shows only the month and year, so write the exact day in the announcement itself if people need it.
+
+### A new poem
+
+```
+---
+title: "Name of the poem"
+by: "Who wrote it"
+---
+First line
+Second line
+
+A blank line starts a new verse.
+```
+
+### A family
+
+Open the family's file and add a line under `children:`. Line it up exactly with the names above it.
+
+## Before you save
+
+Anyone in the world can read this site, and old versions stay visible even after you change them. Leave out:
+
+- phone numbers, email addresses and home addresses
+- birth dates
+- names and photos of people who haven't said yes
+
+## If something looks wrong
+
+Open the file, click **History**, and look at the last version that worked. Copy it back, or ask your AI assistant to undo the last change.

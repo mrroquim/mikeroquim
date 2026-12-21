@@ -1,0 +1,6 @@
+{% assign have = site.recipes | map: "title" %}
+{% capture items %}{% for d in site.data.dishes %}{% unless have contains d %}<li>{{ d | escape }}</li>{% endunless %}{% endfor %}{% endcapture %}
+{% if items != "" %}
+<div class="ticker"><div class="ticker-head"><h3>Recipes to come</h3><button type="button" id="pause" aria-pressed="false">Pause</button></div>
+<div class="belt"><ul>{{ items }}</ul><ul aria-hidden="true">{{ items }}</ul></div></div>
+{% endif %}
