@@ -7,6 +7,15 @@
 {% capture title %}{% if page.url == '/' %}{{ site.title | escape }}{% else %}{{ page.title | replace: " - ", "–" | replace: "'", "’" | escape }} | {{ site.title | escape }}{% endif %}{% endcapture %}<title>{{ title }}</title>
 <meta name="description" content="{{ site.description | escape }}">
 <meta property="og:title" content="{{ title }}"><meta property="og:description" content="{{ site.description | escape }}">
+<script>
+// Light or dark is settled here, before anything is drawn: the visitor's own choice, or else what their device asks for.
+var darkDevice = matchMedia('(prefers-color-scheme:dark)');
+function setSky(choice) {
+  try { if (choice) localStorage.setItem('sky', choice); else choice = localStorage.getItem('sky'); } catch (e) {}
+  document.documentElement.dataset.theme = choice === 'dark' || choice === 'light' ? choice : darkDevice.matches ? 'dark' : 'light';
+}
+setSky();
+</script>
 <link rel="icon" href="{{ '/assets/icon.svg' | relative_url }}" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400..700&family=Source+Serif+4:opsz,wght@8..60,400&display=swap">
@@ -14,7 +23,7 @@
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<header><div class="wrap"><a class="name" href="{{ '/' | relative_url }}" aria-label="Mike Roquim, home page">{% include wordmark.html %}</a><nav aria-label="Main">{% include nav.html %}</nav></div></header>
+<header><div class="wrap"><a class="name" href="{{ '/' | relative_url }}" aria-label="Mike Roquim, home page">{% include wordmark.html %}</a><nav aria-label="Main">{% include nav.html %}</nav>{% include sky-switch.html %}</div></header>
 <main id="main">
 {{ content }}
 </main>

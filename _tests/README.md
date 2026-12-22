@@ -1,10 +1,12 @@
 # Site checks
 
-GitHub runs these checks on every pull request and on every commit to main. They build the site as GitHub Pages does, then open every page in a browser at desktop and phone size.
+GitHub runs these checks on every pull request and on every commit to main. They build the site as GitHub Pages does, then open every page in a browser at desktop and phone size, in light and in dark mode.
 
 | File | What it checks |
 |---|---|
-| `pages.spec.js` | Every page opens with no script errors and no missing files |
+| `pages.spec.js` | Every page opens with no script errors and no missing files, and its text stands out enough to read |
+| `theme.spec.js` | The dark-mode switch works, is remembered, and fits in the header |
+| `features.spec.js` | Finding a name, ticking an ingredient and opening an announcement |
 | `links.spec.js` | Every link inside the site leads somewhere |
 | `sky.spec.js` | The family sky draws, finds a name, and opens a couple's card |
 
