@@ -9,6 +9,7 @@ GitHub runs these checks on every pull request and on every commit to main. They
 | `features.spec.js` | Finding a name, ticking an ingredient and opening an announcement |
 | `links.spec.js` | Every link inside the site leads somewhere |
 | `sky.spec.js` | The family sky draws, finds a name, and opens a couple's card |
+| `sky-children.spec.js` | Opening a couple on the family sky lights up their own children only |
 
 New pages, recipes and relatives are picked up by themselves.
 

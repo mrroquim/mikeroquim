@@ -63,6 +63,10 @@ nav a[aria-current]{text-decoration:underline;text-decoration-color:var(--sun);t
 .branch:not(.still) .star:not(.me) text,.branch:not(.still) .pa{opacity:0}.branch.on .star text,.branch.on .pa,.close .branch .star text,.close .branch .pa{opacity:1!important}
 .zoomed .branch:not(.on),.zoomed .one:not(.on){opacity:.28}.branch.on .link{opacity:1;stroke:#fff;stroke-width:1.8}.branch.on .web{opacity:0}
 .branch.on .pa,#sky .branch.on .pa,#sky .couple.on .pa{fill:var(--yellow)}
+/* An open couple lights up their children wherever they stand (.lit), inside a family that is otherwise dim (.kin) */
+.zoomed .branch.kin{opacity:1}.zoomed .branch.kin>:not(.lit):not(.pa),#sky.zoomed .stem:not(.lit),#sky.zoomed .rim-name:not(.lit):not(.on){opacity:.28}
+.zoomed .kin .pa,.zoomed .kin .pa :not(.lit){fill-opacity:.28;stroke-opacity:.28}.zoomed .kin .pa .lit{fill-opacity:1;stroke-opacity:1}
+.link.lit{opacity:1;stroke:#fff;stroke-width:1.8}.star.lit .s{transform:scale(1.2)}
 .star.on .s,.one.on .s{transform:scale(1.35)}.skymap .star.on text,#sky .star.on text{fill:var(--yellow)}
 .zoomed .couple:not(.on) .pa{opacity:0}
 .couple:hover .s{transform:scale(1.06)}
