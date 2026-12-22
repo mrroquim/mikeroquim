@@ -1,11 +1,11 @@
 /* Colors come from the family photo (balloons, wall, banner) and the original site (navy, orange, the eclipse, diamonds).
    Each part of the site has its own: family is teal, the cookbook orange, announcements yellow, poems pink. */
 :root{--navy:#0d0e2a;--ink:#0a0a4a;--deep:#0a0a4a;--soft:#c3c4de;--sun:#ff9900;--pink:#f9b9d8;--hot:#c4107a;--wall:#c3dcdc;--teal:#3f93a3;--yellow:#ffd84d;--rule:#d7d7e6;--mute:#56577a;--faint:#6a6b8c;
---page:#fff;--card:#fff;--cook:var(--sun);--news:var(--yellow);--rose:var(--pink);--leave:#a9d5da;--btn:var(--deep);--btn-text:#fff;--btn-over:var(--hot);--focus:var(--hot);--field-edge:transparent;--picked:var(--deep);--switch:#2a5f72;--switch-edge:#fff;--orb:var(--sun);
+--page:#fff;--card:#fff;--cook:var(--sun);--news:var(--yellow);--rose:var(--pink);--leave:#a9d5da;--btn:var(--deep);--btn-text:#fff;--btn-over:var(--hot);--focus:var(--hot);--field-edge:transparent;--switch:#2a5f72;--switch-edge:#fff;--orb:var(--sun);
 --sans:Archivo,"Segoe UI",sans-serif;--serif:"Source Serif 4",Georgia,serif}
 /* Dark mode: each part keeps its own color, deeper. --deep is for words on white, yellow and orange, and stays navy in both modes. Paper is always light. */
 @media screen{:root[data-theme=dark]{color-scheme:dark;--ink:#f1f0ff;--wall:#123a42;--rule:#3d3f6b;--mute:#b9bad8;--faint:#a5a6c8;
---page:#15163a;--card:#262860;--cook:#994400;--news:#554400;--rose:#571440;--leave:#17464f;--btn:#f1f0ff;--btn-text:var(--deep);--btn-over:var(--yellow);--focus:var(--sun);--field-edge:#8a8cc4;--tile:#efeeff;--picked:var(--page);--switch:#1b1b63;--switch-edge:#a9a9ff;--orb:#fff3c9}}
+--page:#15163a;--card:#262860;--cook:#994400;--news:#554400;--rose:#571440;--leave:#17464f;--btn:#f1f0ff;--btn-text:var(--deep);--btn-over:var(--yellow);--focus:var(--sun);--field-edge:#8a8cc4;--tile:#efeeff;--switch:#1b1b63;--switch-edge:#a9a9ff;--orb:#fff3c9}}
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
 @view-transition{navigation:auto}
@@ -42,12 +42,16 @@ nav a[aria-current]{text-decoration:underline;text-decoration-color:var(--sun);t
 .night{background:var(--navy) url(stars.svg) center top/1200px}
 .hello{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:1.25rem clamp(2rem,6vw,6rem);align-items:end;padding-top:clamp(2rem,4vw,3.25rem)}.hello p{color:var(--soft)}.hello p,.hello h1,.skycap{background:var(--navy)}.rows b,.rows a>span{justify-self:start;background:var(--navy)}
 .split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:2.5rem clamp(2rem,6vw,6rem);align-items:center;padding-block:clamp(2rem,4vw,3.25rem) clamp(3rem,6vw,4.5rem)}
-.kinpage h1{font-size:clamp(2.75rem,5.4vw,4.5rem)}
+/* The title is sized by its column, so that two joined surnames fit on one line */
+.kinpage .split>div:first-child{container-type:inline-size}.kinpage h1{font-size:clamp(2rem,12cqi,4.5rem)}.joined{white-space:nowrap}
 .rows{margin-top:1.75rem}.rows li{border-top:1px solid #4a4c78}.rows li:last-child{border-bottom:1px solid #4a4c78}
 .rows a{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:1rem;padding:.95rem 0;text-decoration:none}
 .rows b{font-size:1.375rem;font-weight:650;line-height:1.2;letter-spacing:-.01em}.rows a:hover b{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.2em}.rows span{grid-column:1;color:var(--soft)}
 .arrow{width:1.7rem;grid-column:2;grid-row:1/3;transition:transform .2s}.rows a:hover .arrow{transform:translateX(.35rem)}
 .others{padding-block:clamp(3rem,6vw,4.5rem)}
+
+/* On the home page the chart leaves room for the button below it on the first screen */
+@media(min-width:56.01rem){.hello{padding-top:2rem}.hello+.split{padding-top:1.75rem}.hello+.split .skymap{margin-inline:auto;width:min(100%,max(26rem,100vh - 27rem))}}
 
 /* The star charts: the round ones, and the whole family sky */
 .chart{text-align:center}.skymap{width:100%;height:auto;overflow:visible;touch-action:manipulation}
@@ -120,8 +124,11 @@ body:has(.skypage){display:flex;flex-direction:column;height:100vh;height:100dvh
 .plates a:hover span{text-decoration:underline;text-decoration-thickness:2px}
 .plates svg{width:100%;max-width:19rem;margin:0 auto 1rem;overflow:visible}.empty text{font-size:70px;font-weight:600;letter-spacing:-3px;fill:var(--ink)}
 .food{transition:transform .7s cubic-bezier(.2,.7,.2,1);transform-origin:center;transform-box:view-box}.plates a:hover .food,.dish .plate:hover .food{transform:rotate(24deg)}
-summary{cursor:pointer;font-weight:650;font-size:1.3rem;line-height:1.2;text-decoration:underline;text-underline-offset:.2em;text-decoration-thickness:1px;list-style:none}summary::-webkit-details-marker{display:none}details p{margin-top:.7rem}
-.small a,.small summary{font-size:1.125rem}
+.to-come{font:650 1.3rem/1.2 var(--sans);letter-spacing:-.01em;color:inherit;background:none;border:0;padding:0;display:block;width:100%;cursor:pointer}.to-come span{text-decoration:underline;text-underline-offset:.2em;text-decoration-thickness:1px}.to-come:hover span{text-decoration-thickness:2px}
+#dishes{grid-column:1/-1;border-top:3px dotted var(--ink);padding-top:1.5rem}#dishes ul{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,max(9rem,22%)),1fr));gap:.7rem 1.5rem}#dishes ul li{text-align:left;line-height:1.3}
+/* Without scripts the button can't open the list, so it is open */
+html:not([data-theme]) #dishes[hidden]{display:block}
+.small a,.small .to-come{font-size:1.125rem}
 .dish .wrap{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:2rem 4rem;align-items:center;padding-block:2.5rem 3rem}
 .dish h1{font-size:clamp(2.9rem,7vw,6rem);overflow-wrap:break-word}.dish .plate{width:100%;max-width:25rem;justify-self:end;overflow:visible}
 .method .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:3rem clamp(2.5rem,6vw,6rem);align-items:start;padding-block:clamp(3rem,6vw,5rem)}
@@ -144,13 +151,13 @@ summary{cursor:pointer;font-weight:650;font-size:1.3rem;line-height:1.2;text-dec
 .strip small{font-size:1rem;border-top:3px solid var(--ink);width:100%;text-align:center;padding-top:.5rem;margin-top:.5rem;line-height:1.3}.strip small b{display:block;font-weight:700}.strip .again{visibility:hidden}.strip .none small{color:var(--faint)}
 .dot{width:3rem;height:3rem;border:0;background:none;padding:0;display:grid;place-items:center;cursor:pointer}
 .dot::before{content:"";width:1.55rem;height:1.55rem;background:var(--c);border:3px solid var(--ink);transform:rotate(45deg);transition:transform .2s}
-.dot:hover::before{transform:rotate(45deg) scale(1.18)}.dot[aria-pressed=true]::before{transform:rotate(45deg) scale(1.15);background:var(--picked)}
+.dot:hover::before{transform:rotate(45deg) scale(1.18)}.dot[aria-pressed=true]::before{transform:rotate(45deg) scale(1.1);outline:3px solid var(--ink);outline-offset:2px}
 .note{margin-top:2.25rem;background:var(--c);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.4fr);gap:.75rem 3rem;padding:2rem 2.25rem;min-height:9rem;align-items:center;transition:background .25s}.note.farewell{--c:var(--leave)}
 .note.birthday{--c:var(--news)}.note.trip{--c:var(--rose)}.note.gathering{--c:var(--cook)}
 :is(.skyhead,.finder) input,.zoom button{box-shadow:inset 0 0 0 1.5px var(--field-edge)}.plate .ln{stroke:var(--deep)}
 @media screen{[data-theme=dark] .ing .pic{background:var(--tile);border-radius:50%;padding:.35rem}}
 .note h3+p{margin-top:.4rem}.note .line{font-size:clamp(1.4rem,2.6vw,2rem);line-height:1.25;letter-spacing:-.015em;font-weight:500;text-wrap:pretty}
-.more{margin-top:1.75rem}.more a{display:inline-flex;align-items:center;min-height:2.75rem;font-weight:600}
+.more{margin-top:1.75rem}.head .more{margin-top:.5rem}.more a{display:inline-flex;align-items:center;min-height:2.75rem;font-weight:600}
 .log{margin-top:3.5rem}.log article,.fresh article{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.4fr);gap:.4rem 3rem}
 .log article{border-top:1px solid var(--rule);padding:1.75rem 0}.log .month{position:relative;padding-left:2.4rem;font-weight:600}
 .log .month::before{content:"";position:absolute;left:.3rem;top:.3em;width:1rem;height:1rem;background:var(--c,#fff);border:2.5px solid var(--ink);transform:rotate(45deg)}
@@ -171,7 +178,7 @@ footer{background:var(--navy);color:var(--soft)}footer .wrap{display:flex;flex-w
 @media(max-width:56rem){
 .party .wrap,.poem .wrap,.intro,.method .wrap{grid-template-columns:minmax(0,1fr)}
 .party .wrap{padding-block:3rem}.lift{padding-top:2rem}.balloons{width:13rem}.lift .balloons{margin-top:0}.lost .balloons{margin-top:2rem}
-.plates{grid-template-columns:repeat(2,minmax(0,1fr));gap:2.25rem 1.25rem;margin-top:2.25rem}.plates.small{grid-template-columns:repeat(3,minmax(0,1fr))}.plates a,summary{font-size:1.125rem}
+.plates{grid-template-columns:repeat(2,minmax(0,1fr));gap:2.25rem 1.25rem;margin-top:2.25rem}.plates.small{grid-template-columns:repeat(3,minmax(0,1fr))}.plates a,.to-come{font-size:1.125rem}
 .strip{grid-template-columns:minmax(0,1fr)}.strip .none{display:none}.strip .again{visibility:visible}
 .strip>li{flex-direction:row-reverse;justify-content:flex-end;flex-wrap:wrap;border-top:2px solid var(--ink);min-height:3.4rem}
 .strip small{border:0;margin:0;padding:0;width:7.5rem;text-align:left;font-size:1.0625rem}.strip small b{display:inline;margin-left:.3rem}.dots{display:flex;gap:.25rem}
@@ -185,4 +192,4 @@ footer{background:var(--navy);color:var(--soft)}footer .wrap{display:flex;flex-w
 @media(max-width:46rem){header nav{order:1;width:100%}}
 @media(max-width:40rem){nav{gap:0 .5rem;width:100%;justify-content:space-between;font-size:clamp(.875rem,4.2vw,1.0625rem);letter-spacing:-.01em}.dish .wrap{grid-template-columns:minmax(0,1fr);padding-top:1.5rem}.dish .plate{justify-self:center;max-width:15rem}.plates.small{grid-template-columns:repeat(2,minmax(0,1fr))}.steps li{padding-left:4.25rem}.steps li::before,.steps li::after{left:.4rem}}
 @media print{header,footer,.skip,.back,.more-dishes,.dish .plate{display:none!important}.dish{background:none}.dish .wrap,.method .wrap{padding-block:1rem}.dish h1{font-size:2.4rem}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important}@view-transition{navigation:none}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important}.dot[aria-pressed=true]::before{transform:rotate(45deg)}@view-transition{navigation:none}}

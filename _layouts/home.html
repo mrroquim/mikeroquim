@@ -13,7 +13,7 @@ layout: default
 </div></section>
 
 <section class="cook"><div class="wrap">
-  <div class="head"><h2>Cookbook</h2>{% for p in site.pages %}{% if p.layout == 'cookbook' %}<p class="serif">{{ p.dedication | escape }}</p>{% endif %}{% endfor %}</div>
+  <div class="head"><div><h2>Cookbook</h2><p class="more"><a href="{{ '/cookbook/' | relative_url }}">See the whole cookbook</a></p></div>{% for p in site.pages %}{% if p.layout == 'cookbook' %}<p class="serif">{{ p.dedication | escape }}</p>{% endif %}{% endfor %}</div>
   {% include plates.html %}
 </div></section>
 

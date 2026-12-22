@@ -24,28 +24,39 @@ const shortener = (all, mark) => {
     return (parent && !many ? w[0] : w.join(' ')) + tail;
   };
 };
+// Does what someone typed fit this name? Each word may be part of the full name or of a nickname from _data/nicknames.yml, so "Mike Roquim" and "Michael Glenn Jr." both fit
+const nicknames = JSON.parse((document.getElementById('nicknames') || {}).textContent || '{}');
+const fits = (name, typed) => { const known = [name, ...(nicknames[name] || [])].join(' ').toLowerCase(); return typed.split(/\s+/).every(w => known.includes(w)); };
+// The names, of one person or of a couple, that fit what was typed. "Mike & Melinda" and "Mike and Melinda" fit a couple when each half fits one of the two
+const fitting = (names, typed) => {
+  const [one, two] = typed.split(/\s*&\s*|\s+and(?:\s+|$)/).filter(Boolean), [a, b] = names;
+  if (!one) return [];
+  if (!two) return names.filter(n => fits(n, one));
+  return b && (fits(a, one) && fits(b, two) || fits(a, two) && fits(b, one)) ? names : [];
+};
 const everyone = f => [...(f.founders || []).flatMap(c => c.names), ...(f.branches || []).flatMap(b => [b.parent, b.spouse, ...(b.children || [])]), ...(f.children || [])].filter(Boolean);
 
 /* ---------- Drawing the sky ---------- */
+const DISC = 284; // from the middle of a round chart to its edge
 const spark = r => { const k = r * .13; return `M0 ${-r}Q${k} ${-k} ${r} 0 ${k} ${k} 0 ${r} ${-k} ${k} ${-r} 0 ${-k} ${-k} 0 ${-r}Z`; };
 const starArt = (r, me) => `<g class="s"><circle class="halo" r="${n1(r * 2.1)}" fill="url(#${me ? 'sun-glow' : 'star-glow'})"/><path class="ray" transform="rotate(45) scale(.55)" d="${spark(r)}"/><path d="${spark(r)}"/></g>`;
 const starAt = ([x, y], r, name, me, inner = '', who = '') => `<g class="star${me ? ' me' : ''}"${who === '' ? '' : ` data-who="${who}"`} data-n="${esc(name)}" transform="translate(${n1(x)} ${n1(y)})">${starArt(r, me)}${inner}</g>`;
 const GLOWS = `<defs><radialGradient id="disc-sky"><stop stop-color="#2a2a86"/><stop offset=".6" stop-color="#17175a"/><stop offset="1" stop-color="#0d0d3d"/></radialGradient>
 <radialGradient id="milky-way"><stop stop-color="#8a7bff" stop-opacity=".5"/><stop offset=".55" stop-color="#6b4fd8" stop-opacity=".2"/><stop offset="1" stop-color="#6b4fd8" stop-opacity="0"/></radialGradient>
 <radialGradient id="sun-glow"><stop stop-color="#ff9900" stop-opacity=".7"/><stop offset="1" stop-color="#ff9900" stop-opacity="0"/></radialGradient>
-<radialGradient id="star-glow"><stop stop-color="#cfcfff" stop-opacity=".55"/><stop offset="1" stop-color="#8a7bff" stop-opacity="0"/></radialGradient><clipPath id="disc-edge"><circle r="284"/></clipPath></defs>`;
+<radialGradient id="star-glow"><stop stop-color="#cfcfff" stop-opacity=".55"/><stop offset="1" stop-color="#8a7bff" stop-opacity="0"/></radialGradient><clipPath id="disc-edge"><circle r="${DISC}"/></clipPath></defs>`;
 // one round chart, centred on 0 0: what moves when you zoom, and the measured rim that stays put
 function disc(rnd) {
   let grid = '', ticks = '', dust = '';
   for (const r of [70, 128, 186, 240]) grid += `<circle r="${r}"/>`;
-  for (let a = 0; a < 360; a += 30) grid += `<path d="M${at(a, 46).map(n1)}L${at(a, 284).map(n1)}"/>`;
-  for (let a = 0; a < 360; a += 3) ticks += `M${at(a, 284).map(n1)}L${at(a, a % 15 ? 289 : 296).map(n1)}`;
+  for (let a = 0; a < 360; a += 30) grid += `<path d="M${at(a, 46).map(n1)}L${at(a, DISC).map(n1)}"/>`;
+  for (let a = 0; a < 360; a += 3) ticks += `M${at(a, DISC).map(n1)}L${at(a, a % 15 ? 289 : 296).map(n1)}`;
   for (let i = 0; i < 230; i++) {
     let p;
     if (i < 130) { const l = (rnd() * 2 - 1) * 275, w = (rnd() + rnd() + rnd() - 1.5) * 75; p = [l * .82 - w * .57, -l * .57 - w * .82]; } else p = at(rnd() * 360, 280 * Math.sqrt(rnd()));
     if (Math.hypot(...p) < 280) dust += `<circle cx="${n1(p[0])}" cy="${n1(p[1])}" r="${n1(.5 + rnd() * 1.1)}" opacity="${(.25 + rnd() * .6).toFixed(2)}"/>`;
   }
-  return { base: `<circle r="296" fill="#0b0b33"/><circle r="284" fill="url(#disc-sky)"/>`, sky: `<ellipse rx="330" ry="105" transform="rotate(-35)" fill="url(#milky-way)" clip-path="url(#disc-edge)"/><circle class="ecliptic" cx="46" cy="30" r="205"/><g class="dust">${dust}</g><g class="grid">${grid}</g>`, rim: `<g class="rim"><circle r="284"/><circle r="296"/><path d="${ticks}"/></g>` };
+  return { base: `<circle r="296" fill="#0b0b33"/><circle r="${DISC}" fill="url(#disc-sky)"/>`, sky: `<ellipse rx="330" ry="105" transform="rotate(-35)" fill="url(#milky-way)" clip-path="url(#disc-edge)"/><circle class="ecliptic" cx="46" cy="30" r="205"/><g class="dust">${dust}</g><g class="grid">${grid}</g>`, rim: `<g class="rim"><circle r="${DISC}"/><circle r="296"/><path d="${ticks}"/></g>` };
 }
 const eclipse = () => { let c = ''; for (let a = 0; a < 360; a += 10) c += `M${at(a, 34).map(n1)}L${at(a, a % 20 ? 39 : 45).map(n1)}`; return `<g class="s"><circle r="78" fill="url(#sun-glow)"/><path class="corona" d="${c}"/><circle r="28" fill="#ff9900"/><circle cx="2" cy="-1" r="21.5" fill="#0b0b33"/></g>`; };
 const lineOf = (p, q, a, b) => { const d = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1, u = Math.min(a / d, .45), v = 1 - Math.min(b / d, .45); return [mix(p[0], q[0], u), mix(p[1], q[1], u), mix(p[0], q[0], v), mix(p[1], q[1], v)].map(n1); };
@@ -105,7 +116,7 @@ const charts = $$('.skymap').map((svg, id) => {
     const elders = groups.length ? f.founders.map(c => duo(c.names)) : [];
     const node = (g, p, r, i, words, y) => { small.push({ g, p }); stars += line([0, 0], p, words ? 84 : 48, r > 14 && words ? 62 : 24); const m = at(-40, 21); stars += `<g class="one" data-i="${i}" tabindex="0" role="button" aria-label="${esc(g.names.join(' and '))}">${g.names[1] ? `<circle class="orbit" cx="${n1(p[0])}" cy="${n1(p[1])}" r="21"/>` + starAt([p[0] + m[0], p[1] + m[1]], 8.3, g.names[1]) : ''}${starAt(p, r, g.names[0], g.me)}<text class="${g.me ? 'me' : ''}" x="${n1(p[0])}" y="${n1(p[1] + y)}" dy="${y < 0 ? 0 : '.8em'}" text-anchor="middle">${esc(g.short.join(' & '))}</text></g>`; };
     elders.forEach((e, i) => node(e, at(-90 + (i - (elders.length - 1) / 2) * 76, 214), 15, small.length, true, i % 2 ? -34 : 30));
-    const n = root.kids.length; root.kids.forEach((k, i) => node({ names: [k.name], short: [k.short], me: k.me, child: true }, at(90 + ((n - 1) / 2 - i) * (elders.length ? 84 : n > 2 ? 104 : 96), 184), k.me ? 20 : 16, small.length, false, 26));
+    const n = root.kids.length; root.kids.forEach((k, i) => node({ names: [k.name], short: [k.short], me: k.me, child: true }, at(90 + ((n - 1) / 2 - i) * (elders.length ? 84 : n > 2 ? 104 : 96), elders.length ? 168 : 184), k.me ? 20 : 16, small.length, false, 26));
     stars += `<text class="root-name${root.me ? ' me' : ''}" y="-52" text-anchor="middle">${esc(root.short.join(' & '))}</text>`;
   }
   svg.setAttribute('viewBox', '-335 -335 670 670');
@@ -114,6 +125,9 @@ const charts = $$('.skymap').map((svg, id) => {
   const world = svg.querySelector('.world'), names = $$('.rim-name', svg); if (big) $$('.branch', svg).forEach((el, i) => hook(groups[i], el));
   let cam = { x: 0, y: 0, s: 1 }, active = -1, over = null, busy = false, run = 0, leaving;
   const show = () => { world.setAttribute('transform', `scale(${cam.s.toFixed(3)}) translate(${n1(-cam.x)} ${n1(-cam.y)})`); svg.style.setProperty('--px', 670 / (svg.clientWidth || 600) / cam.s); svg.style.setProperty('--rim', 670 / (svg.clientWidth || 600)); };
+  // On a small chart the names are always shown: one that would cross the edge moves in, just enough to fit
+  const labels = big ? [] : $$('.one text', svg).map(el => ({ el, x: +el.getAttribute('x') }));
+  const tuck = () => { if (cam.s === 1) labels.forEach(({ el, x }) => { const b = el.getBBox(), high = Math.max(Math.abs(b.y), Math.abs(b.y + b.height)), room = Math.max(0, Math.sqrt(Math.max(0, (DISC - 6) ** 2 - high ** 2)) - b.width / 2); el.setAttribute('x', n1(Math.min(room, Math.max(-room, x)))); }); };
   const say = () => {
     const g = big ? groups[active] : (small[active] || {}).g, k = over;
     caption.innerHTML = !g ? rest : k ? `<b>${esc(k.name)}</b> Child of ${esc(g.names.join(' and '))}` : g.child ? `<b>${esc(g.names[0])}</b> Child of ${esc(root.names.join(' and '))}` : `<b>${esc(g.names.join(' and '))}</b> ${g.kids.length ? g.kids.length + (g.kids.length === 1 ? ' child' : ' children') : ''}`;
@@ -125,7 +139,7 @@ const charts = $$('.skymap').map((svg, id) => {
     if (i >= 0 && big) {
       const g = groups[i], pts = [g.home, ...g.kids.map(k => [g.home[0] + k.fan[0], g.home[1] + k.fan[1]])], xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
       to = { x: (Math.min(...xs) + Math.max(...xs)) / 2, y: (Math.min(...ys) + Math.max(...ys)) / 2 }; const px = 670 / (svg.clientWidth || 600) / 1.8, half = [0, ...g.kids.map(k => k.short.length * 4.2 * px)];
-      to.s = Math.min(2.3, 284 / (Math.max(...pts.map((p, q) => Math.max(Math.hypot(p[0] - to.x, p[1] - to.y) + 36, Math.hypot(Math.abs(p[0] - to.x) + half[q], Math.abs(p[1] - to.y) + 20) + 6)))));
+      to.s = Math.min(2.3, DISC / (Math.max(...pts.map((p, q) => Math.max(Math.hypot(p[0] - to.x, p[1] - to.y) + 36, Math.hypot(Math.abs(p[0] - to.x) + half[q], Math.abs(p[1] - to.y) + 20) + 6)))));
     } else if (i >= 0) to = { x: small[i].p[0] * .5, y: small[i].p[1] * .5, s: 1.4 };
     svg.classList.toggle('zoomed', i >= 0); $$('.branch,.one', svg).forEach((el, j) => el.classList.toggle('on', j === i)); names.forEach((el, j) => el.classList.toggle('on', j === i)); say();
     const from = { ...cam }, opens = groups.map(g => g.open || 0), t0 = performance.now(), me = ++run, time = calm ? 1 : 620; busy = true;
@@ -139,7 +153,7 @@ const charts = $$('.skymap').map((svg, id) => {
   // which star is under the pointer? false means nothing there
   const pick = e => {
     const m = svg.getScreenCTM().inverse(), u = e.clientX * m.a + m.e, v = e.clientY * m.d + m.f, far = Math.hypot(u, v);
-    if (far > 284) { if (!big || far > 340) return false; const a = Math.atan2(v, u) / RAD, i = groups.findIndex(g => angleGap(g.mid, a) < g.arc * .75); return i < 0 ? false : { i }; }
+    if (far > DISC) { if (!big || far > 340) return false; const a = Math.atan2(v, u) / RAD, i = groups.findIndex(g => angleGap(g.mid, a) < g.arc * .75); return i < 0 ? false : { i }; }
     const x = cam.x + u / cam.s, y = cam.y + v / cam.s;
     if (!big) return near(small.map((s, i) => ({ p: s.p, i })), x, y, 55) || false;
     if (active >= 0) { const g = groups[active], k = near([...g.kids.map(k => ({ p: k.p, i: active, k })), { p: g.home, i: active }], x, y, 30); if (k) return k; if (Math.hypot(x, y) < 40) return { i: -1 }; return near(groups.map((g, i) => ({ p: g.home, i })), x, y, 24) || false; }
@@ -151,16 +165,16 @@ const charts = $$('.skymap').map((svg, id) => {
   svg.addEventListener('focusin', e => { const el = e.target.closest('[data-i]'); if (el && el.matches(':focus-visible')) go(+el.dataset.i); });
   svg.addEventListener('focusout', e => { if (!svg.contains(e.relatedTarget) && !svg.matches(':hover') && !touch) go(-1); });
   svg.addEventListener('keydown', e => { if (e.key === 'Escape') go(-1); if (e.key === 'Enter' || e.key === ' ') { const el = e.target.closest('[data-i]'); if (el) { e.preventDefault(); go(+el.dataset.i); } } });
-  new ResizeObserver(show).observe(svg); show();
+  const fit = () => { show(); tuck(); }; new ResizeObserver(fit).observe(svg); fit(); document.fonts.ready.then(tuck); // the site's own letters may be wider
   return { go, find: hit => { if (!big) return; const is = groups.map((g, i) => [...g.names, ...g.kids.map(k => k.name)].some(hit) ? i : -1).filter(i => i >= 0); go(is.length === 1 ? is[0] : -1); } };
 });
 
 /* ---------- Family page: find a name, in the list and in the sky ---------- */
 const field = document.getElementById('who');
 if (field) {
-  const found = document.getElementById('found'), names = $$('.kin [data-n]');
+  const found = document.getElementById('found'), names = $$('.kin [data-n]'), listed = $$('.kinfolk h3, .kinfolk li').map(el => $$('[data-n]', el).map(e => e.dataset.n));
   field.addEventListener('input', () => {
-    const q = field.value.trim().toLowerCase(), has = n => !!q && n.toLowerCase().includes(q), hit = e => has(e.dataset.n);
+    const q = field.value.trim().toLowerCase(), hits = new Set(listed.flatMap(who => { const fit = fitting(who, q); return fit.length ? [...fit, who.join(' ')] : []; })), has = n => hits.has(n), hit = e => has(e.dataset.n);
     $$('.skymap [data-n]').concat(names).forEach(e => e.classList.toggle('hit', hit(e))); document.body.classList.toggle('finding', !!q);
     const n = names.filter(hit).length; found.textContent = q ? n + (n === 1 ? ' match' : ' matches') : names.length + ' names'; charts[0] && charts[0].find(has);
   });
@@ -310,7 +324,7 @@ if (stage) {
   const box = document.getElementById('sky-who'), count = document.getElementById('sky-found'); let hits = [], n = 0;
   const visit = () => { const h = hits[n]; zoomTo(h.g); point(h.k || null); count.textContent = hits.length === 1 ? '1 match' : `${n + 1} of ${hits.length}`; };
   box.addEventListener('input', () => { const q = box.value.trim().toLowerCase(), seen = []; hits = []; n = 0; if (q.length < 2) { count.textContent = ''; return open(null); }
-    const all = [...clans.map(c => c.root), ...groups]; all.forEach(g => { g.names.forEach(m => { if (m.toLowerCase().includes(q)) { hits.push({ g }); seen.push(m); } }); }); all.forEach(g => g.kids.forEach(k => { if (k.el && k.name.toLowerCase().includes(q) && !seen.some(m => same(m, k.name))) { hits.push({ g, k }); seen.push(k.name); } })); hits = hits.filter((h, i) => hits.findIndex(o => o.g === h.g && o.k === h.k) === i);
+    const all = [...clans.map(c => c.root), ...groups]; all.forEach(g => { fitting(g.names, q).forEach(m => { hits.push({ g }); seen.push(m); }); }); all.forEach(g => g.kids.forEach(k => { if (k.el && fitting([k.name], q).length && !seen.some(m => same(m, k.name))) { hits.push({ g, k }); seen.push(k.name); } })); hits = hits.filter((h, i) => hits.findIndex(o => o.g === h.g && o.k === h.k) === i);
     if (hits.length) visit(); else { count.textContent = 'No match'; open(null); } });
   box.form.addEventListener('submit', e => { e.preventDefault(); if (hits.length) { n = (n + 1) % hits.length; visit(); } });
   build(); home(true); document.fonts.ready.then(() => { if (cam === rested && !active) home(true); }); // the site's own letters may make a card taller
@@ -330,6 +344,10 @@ $$('.plate').forEach(svg => {
   }
   svg.querySelector('.food').innerHTML = food.map(([k, x, y, s, r]) => `<use href="${svg.dataset.art}#${k}" x="-24" y="-24" width="48" height="48" transform="translate(${x} ${y}) rotate(${r}) scale(${s})"/>`).join('');
 });
+
+/* ---------- Recipes to come: open the list below the plates ---------- */
+const toCome = document.querySelector('.to-come');
+if (toCome) toCome.addEventListener('click', () => { const list = document.getElementById('dishes'); list.hidden = !list.hidden; toCome.setAttribute('aria-expanded', !list.hidden); });
 
 /* ---------- Old announcements: a strip of months, one diamond each ---------- */
 const strip = document.getElementById('strip');
