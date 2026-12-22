@@ -90,13 +90,33 @@ Melinda Rabanal Remolete: [Mel, Biday]
 
 Spell the full name exactly as it is in the family's file, or the nickname won't find anyone.
 
-To put a small cross beside the name of someone who has passed away, open `_data/passed_away.yml` and add a line like this one: a dash, a space, then the full name.
+### Someone who has passed away
+
+A small cross appears beside the name of everyone listed in `_data/passed_away.yml`. The person must already be in a family file.
+
+1. Open `_data/passed_away.yml` and click the pencil.
+2. Go to the end of the file and start a new line.
+3. Type a dash, a space, then the person's full name.
+4. Click **Commit changes**.
+
+With one person, the list looks like this:
 
 ```
 - Dr. Martin Limson Roquim
 ```
 
-One line is enough, even when the person is in several family files. To take the cross away, delete the line.
+To add more people, give each one a line of their own. The last two names here are made up:
+
+```
+- Dr. Martin Limson Roquim
+- Juana Reyes Santos
+- Pedro Cruz Santos Sr.
+```
+
+- Copy the full name from the family's file. Keep Sr., Jr. or III if the name has it, so the cross goes to the right person.
+- One line is enough, even when the person is in several family files.
+- Write only the name. Leave out dates, and don't type the cross yourself.
+- To take a cross away, delete that person's line.
 
 ## Before you save
 
