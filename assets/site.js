@@ -62,15 +62,16 @@ function layRing(groups, [cx, cy], start, sweep, rnd) {
   });
 }
 // where the children go when a couple opens up
-const fan = g => { const n = g.kids.length, spread = Math.min(236, (n < 4 ? 62 : 48) * (n - 1)); g.kids.forEach((k, i) => { const a = g.mid + (n > 1 ? (i / (n - 1) - .5) * spread : 0); k.fan = at(a, n < 4 ? 86 : i % 2 ? 116 : 76); k.up = k.fan[1] < -22; }); };
+const fan = (g, way = g.mid) => { const n = g.kids.length, spread = Math.min(236, (n < 4 ? 62 : 48) * (n - 1)); g.kids.forEach((k, i) => { const a = way + (n > 1 ? (i / (n - 1) - .5) * spread : 0); k.fan = at(a, n < 4 ? 86 : i % 2 ? 116 : 76); k.up = k.fan[1] < -22; }); };
 const about = g => g.names.join(' and ') + (g.kids.length ? '. Children: ' + g.kids.map(k => k.name).join(', ') : '');
 // both names of a couple, each on its own so that one can light up without the other
 const duoText = (g, mark) => g.short.map((n, i) => `<tspan data-who="${i}"${mark && g.names[i] === mark ? ' class="me"' : ''}>${esc(n)}</tspan>`).join(' &amp; ');
-const couple = (g, i) => {
-  const mate = at(g.mid + 140, 21), side = Math.abs(Math.cos(g.mid * RAD)) > .55, up = !side && Math.sin(g.mid * RAD) > 0;
-  let s = g.from ? line(g.from, g.home, 48, 26, 'stem') : '', web = '';
-  g.kids.forEach((k, j) => { s += `<line class="link kin-line"/>`; if (j) web += line(g.kids[j - 1].p0, k.p0, 13, 13, 'web'); });
-  s += web + g.kids.map(k => starAt(k.p0, k.r, k.name, k.me, `<text y="${n1((k.up ? -1 : 1) * k.r * 1.25)}" dy="${k.up ? '-.3em' : '.95em'}" text-anchor="middle">${esc(k.short)}</text>`)).join('');
+// web: dotted lines from child to child, only for show
+const couple = (g, i, web = true) => {
+  const mate = at(g.mid + 140, 21), side = Math.abs(Math.cos(g.mid * RAD)) > .55, up = g.way ? g.way > 0 : !side && Math.sin(g.mid * RAD) > 0;
+  let s = g.from ? line(g.from, g.home, 48, 26, 'stem') : '', dots = '';
+  g.kids.forEach((k, j) => { s += `<line class="link kin-line"/>`; if (web && j) dots += line(g.kids[j - 1].p0, k.p0, 13, 13, 'web'); });
+  s += dots + g.kids.map(k => starAt(k.p0, k.r, k.name, k.me, `<text y="${n1((k.up ? -1 : 1) * k.r * 1.25)}" dy="${k.up ? '-.3em' : '.95em'}" text-anchor="middle">${esc(k.short)}</text>`)).join('');
   if (g.names[1]) s += `<circle class="orbit" cx="${n1(g.home[0])}" cy="${n1(g.home[1])}" r="21"/>` + starAt([g.home[0] + mate[0], g.home[1] + mate[1]], 8.3, g.names[1], false, '', 1);
   s += starAt(g.home, 15, g.names[0], g.me, '', 0);
   s += `<text class="pa" x="${n1(g.home[0] - (side ? Math.sign(Math.cos(g.mid * RAD)) * 18 : 0))}" y="${n1(g.home[1] + (up ? -28 : 28))}" dy="${up ? '-.2em' : '.85em'}" text-anchor="middle">${duoText(g)}</text>`;
@@ -167,7 +168,8 @@ if (field) {
 
 /* ---------- The whole family in one sky ----------
    Joins every family file wherever they share a person. The two big clans are round charts, and the
-   couple found in both of them sits between, with their children and grandchildren below. */
+   couple found in both of them sits between, with their children and grandchildren below. Parents always sit
+   above their children, and the full view leaves room for the tallest card. */
 const stage = document.getElementById('sky');
 if (stage) {
   const files = JSON.parse(document.getElementById('families').textContent), mark = files[0].highlight, short = shortener(files.flatMap(everyone), mark);
@@ -188,19 +190,22 @@ if (stage) {
   pairs.forEach(g => { g.me = g.names.includes(mark); g.short = g.names.map(n => short(n, true)); g.kids.forEach(k => { k.short = short(k.name); k.me = k.name === mark; k.own = pairOf(k.name); }); g.parents = pairs.filter(p => p.kids.some(k => g.names.some(n => same(n, k.name)))); });
   const clans = files.filter(f => f.root.clan === f), middle = pairs.find(g => clans.length > 1 && g.parents.includes(clans[0].root) && g.parents.includes(clans[1].root));
   const card = document.getElementById('card'), hint = card.innerHTML = `<p>${touch ? 'Tap a star to open a family. Drag to move, pinch to zoom.' : 'Point at a star to open a family. Drag to move, scroll to zoom.'}</p>`;
-  let cam = { x: 0, y: 0, s: 1 }, bounds, groups, singles, tall, active = null, over = null, run = 0, world, ties;
+  let cam = { x: 0, y: 0, s: 1 }, bounds, groups, singles, tall, active = null, over = null, run = 0, world, ties, extra = 0, tight = false, rested = null;
 
+  // extra: how much further apart the charts stand when the window is wider than the sky needs. tight: no room for names beside their stars, so they go below
   function build() {
     tall = stage.clientWidth < stage.clientHeight; groups = []; singles = []; active = over = null;
     pairs.forEach(g => { delete g.home; g.kids.forEach(k => delete k.p0); });
-    const spots = clans.map((c, i) => tall ? [380, 340 + i * 1370] : [400 + i * 1200, 430]), M = tall ? [380, 820] : [1000, 215];
+    const spots = clans.map((c, i) => tall ? [380, 340 + i * 1370] : [400 + i * (1200 + extra), 430]), M = tall ? [380, 820] : [1000 + extra / 2, 165];
     let art = '', wires = '', stars = '', id = 0; ties = [];
     const tie = (from, to, p, q, a = 26, b = 26) => { ties.push({ from, to }); wires += line(p, q, a, b, 'stem'); };
-    const add = (g, i) => { groups.push(g); stars += couple(g, groups.length - 1); };
+    const add = (g, i) => { groups.push(g); stars += couple(g, groups.length - 1, false); };
     clans.forEach((c, i) => {
       const [x, y] = spots[i], rnd = random(c.title), d = disc(rnd), root = c.root, ring = root.kids.map(k => k.own).filter(g => g && g !== middle);
       const toward = i < 2 && middle ? Math.atan2(M[1] - y, M[0] - x) / RAD : -90, gap = i < 2 && middle ? 26 : 0;
-      layRing(ring, [x, y], toward + gap, 360 - gap * 2, rnd); ring.forEach(g => { add(g); });
+      layRing(ring, [x, y], toward + gap, 360 - gap * 2, rnd);
+      // an open family fans out toward the middle of its chart, so that it needs no room outside
+      ring.forEach(g => { const c = Math.cos(g.mid * RAD), low = Math.sin(g.mid * RAD) > 0; g.way = (low ? -1 : 1) * (90 + Math.sign(c) * c * c * 50); fan(g, g.way); add(g); });
       art += `<g transform="translate(${x} ${y})">${d.base}${d.sky}${d.rim}${ring.map(g => rimName(g, 'sky-rim' + id++)).join('')}<text class="clan-name" y="-345" text-anchor="middle">${esc(c.title.replace(' - ', '–'))}</text></g>`;
       Object.assign(root, { home: [x, y], mid: 0, sun: true });
       if (i < 2 && middle) tie(root, middle, [x, y], M, 48, 30);
@@ -209,40 +214,49 @@ if (stage) {
     if (middle) {
       const put = (g, p, mid) => { Object.assign(g, { home: p, mid, from: null, still: true }); };
       const own = middle.kids.filter(k => k.own), alone = middle.kids.filter(k => !k.own); put(middle, M, tall ? 0 : 90);
-      own.forEach((k, i) => { const side = i - (own.length - 1) / 2, p = tall ? [M[0] + side * 300, M[1] + 190] : [M[0] + side * 270, M[1] + 385], g = k.own; put(g, p, 90); k.p0 = p; k.pair = g; tie(middle, g, M, p);
-        g.kids.forEach((q, j) => { q.p0 = tall ? [p[0] + (j - (g.kids.length - 1) / 2) * 145 + side * 80, p[1] + 170 + j % 2 * 70] : [p[0] + (j - (g.kids.length - 1) / 2) * 128 + side * 74, p[1] + ((side < 0) === (j % 2 === 0) ? 232 : 184)]; q.r = q.me ? 17 : 11; q.still = true; });
-        g.parents.filter(e => e !== middle && !e.home).forEach(e => { const q = tall ? [p[0] + (side < 0 ? -170 : 170), p[1] - 115] : [p[0] + (side < 0 ? -215 : 215), p[1] + 135]; put(e, q, 90); e.inlaw = true; tie(e, g, p, q); });
+      own.forEach((k, i) => { const side = i - (own.length - 1) / 2, p = tall ? [M[0] + side * 300, M[1] + 190] : [M[0] + side * (244 + extra * .4), M[1] + 390], g = k.own; put(g, p, 90); k.p0 = p; k.pair = g; tie(middle, g, M, p);
+        g.kids.forEach((q, j) => { q.p0 = tall ? [p[0] + (j - (g.kids.length - 1) / 2) * 145 + side * 80, p[1] + 170 + j % 2 * 70] : [p[0] + (j - (g.kids.length - 1) / 2) * (128 + extra * .2) + side * 90, p[1] + ((side < 0) === (j % 2 === 0) ? 212 : 164)]; q.r = q.me ? 17 : 11; q.still = true; });
+        g.parents.filter(e => e !== middle && !e.home).forEach(e => { const q = tall ? [p[0] + (side < 0 ? -170 : 170), p[1] - 90] : [p[0] + (side < 0 ? -1 : 1) * (65 + extra * .1), p[1] - 185]; put(e, q, 90); e.inlaw = true; tie(e, g, p, q); });
       });
-      alone.forEach((k, i) => { k.p0 = tall ? [M[0] + 180, M[1] - 20 - i * 70] : [M[0] + (i - (alone.length - 1) / 2) * 150, M[1] + 215]; k.r = 11; k.still = true; });
+      alone.forEach((k, i) => { k.p0 = tall ? [M[0] + 200, M[1] + 60 + i * 70] : [M[0] + (i - (alone.length - 1) / 2) * 150, M[1] + 265]; k.r = 11; k.still = true; });
       [middle, ...own.map(k => k.own), ...own.flatMap(k => k.own.parents)].filter((g, i, a) => a.indexOf(g) === i && g.home).forEach(g => {
         const solo = g.kids.filter(k => k.still); let s = '';
         solo.forEach(k => { s += line(g.home, k.p0, 26, k.r * 1.6) + starAt(k.p0, k.r, k.name, k.me, `<text y="${n1(k.r * 1.3)}" dy=".95em" text-anchor="middle">${esc(k.short)}</text>`); });
-        const m = at(-40, 21), side = g.home[0] < M[0] ? -1 : g.home[0] > M[0] ? 1 : 0, label = g === middle ? (tall ? [-30, 0, 'end', '.35em'] : [0, -30, 'middle', '-.2em']) : g.inlaw ? (tall ? [side * 62, -28, side < 0 ? 'start' : 'end', '0'] : [0, 28, 'middle', '.85em']) : [side * 30, 0, side < 0 ? 'end' : 'start', '.35em'];
+        const m = at(-40, 21), side = g.home[0] < M[0] ? -1 : g.home[0] > M[0] ? 1 : 0, label = g === middle ? (tall ? [-30, 0, 'end', '.35em'] : [0, -30, 'middle', '-.2em']) : g.inlaw ? (tall ? [side * 62, -28, side < 0 ? 'start' : 'end', '0'] : [0, -30, 'middle', '-.2em']) : tight && side ? [0, 28, 'middle', '.85em'] : [side * 30, 0, side < 0 ? 'end' : 'start', '.35em'];
         if (g.names[1]) s += `<circle class="orbit" cx="${n1(g.home[0])}" cy="${n1(g.home[1])}" r="21"/>` + starAt([g.home[0] + m[0], g.home[1] + m[1]], 8.3, g.names[1], false, '', 1);
         s += starAt(g.home, g.me ? 18 : 15, g.names[0], g.me, '', 0) + `<text class="pa" x="${n1(g.home[0] + label[0])}" y="${n1(g.home[1] + label[1])}" dy="${label[3]}" text-anchor="${label[2]}">${duoText(g, mark)}</text>`;
         groups.push(g); stars += `<g class="branch still" data-i="${groups.length - 1}" tabindex="0" role="button" aria-label="${esc(about(g))}">${s}</g>`;
       });
     }
-    bounds = tall ? [-60, -40, 820, 2060] : [40, 50, 1960, 880]; const rnd = random('far'); let far = '';
+    bounds = tall ? [-60, -40, 820, 2060] : [40, 125, 1960 + extra, 770]; const rnd = random('far'); let far = '';
     for (let i = 0; i < 420; i++) far += `<circle cx="${n1(mix(-900, 2900, rnd()))}" cy="${n1(mix(-900, 2500, rnd()))}" r="${n1(.6 + rnd() * 1.3)}" opacity="${(.25 + rnd() * .6).toFixed(2)}"/>`;
     stage.classList.toggle('tall', tall); stage.innerHTML = GLOWS + `<g class="world"><g class="dust">${far}</g>${art}${wires}${stars}</g>`; world = stage.querySelector('.world');
     $$('.branch', stage).forEach((el, i) => { const g = groups[i]; if (g.still) { g.el = el; const s = $$('.star', el); g.kids.filter(k => k.still).forEach((k, j) => { k.el = s[j]; k.p = k.p0; }); } else hook(g, el); });
     clans.forEach((c, i) => { c.root.el = $$('.couple', stage)[i]; });
     const rims = $$('.rim-name', stage), stems = $$('.world > .stem', stage);
-    groups.filter(g => !g.still).forEach((g, i) => { g.rim = rims[i]; }); ties.forEach((t, i) => { t.el = stems[i]; }); home(true);
+    groups.filter(g => !g.still).forEach((g, i) => { g.rim = rims[i]; }); ties.forEach((t, i) => { t.el = stems[i]; });
   }
   const size = () => [stage.clientWidth, stage.clientHeight];
   const show = () => { const [w, h] = size(); world.setAttribute('transform', `translate(${n1(w / 2 - cam.x * cam.s)} ${n1(h / 2 - cam.y * cam.s)}) scale(${cam.s.toFixed(3)})`); stage.style.setProperty('--px', 1 / cam.s); stage.style.setProperty('--rim', Math.max(1 / cam.s, .6)); stage.classList.toggle('close', cam.s > 1.55); };
   const limit = c => ({ s: Math.min(3.2, Math.max(.3, c.s)), x: Math.min(bounds[2], Math.max(bounds[0], c.x)), y: Math.min(bounds[3], Math.max(bounds[1], c.y)) });
   const fly = (to, time = 700) => { to = limit(to); const from = { ...cam }, t0 = performance.now(), me = ++run; if (calm || !time) { cam = to; return show(); }
     const step = now => { if (me !== run) return; const t = Math.min(1, Math.max(0, now - t0) / time), e = ease(t); cam = { x: mix(from.x, to.x, e), y: mix(from.y, to.y, e), s: mix(from.s, to.s, e) }; show(); if (t < 1) requestAnimationFrame(step); }; requestAnimationFrame(step); };
-  const home = now => { const [w, h] = size(), [l, t, r, b] = bounds; fly(tall ? { x: 380, y: 1010, s: w / 790 } : { x: (l + r) / 2, y: (t + b) / 2, s: Math.min(w / (r - l + 60), h / (b - t + 60)) }, now ? 0 : 700); };
-  const say = () => {
-    const g = active; if (!g) { card.innerHTML = hint; return; }
-    const k = over, who = k ? [k.name] : g.names, up = k ? [g] : g.parents, kids = k ? (k.own ? k.own.kids : []) : g.kids, f = g.clan || g.files[g.files.length - 1];
-    card.classList.toggle('aside', (g.home[0] - cam.x) * cam.s < 0);
-    card.innerHTML = `<h2>${who.map(esc).join(' and ')}</h2>` + (up.length ? `<p><b>${k ? 'Child of' : g.names.length > 1 && up.length > 1 ? 'Children of' : esc(g.names.find(n => up[0].kids.some(q => same(q.name, n))) || '') + ', child of'}</b> ${up.map(u => esc(u.names.join(' and '))).join('; and ')}</p>` : '') + (kids.length ? `<p class="kids"><b>Children</b> ${kids.map(q => esc(q.name)).join(', ')}</p>` : '') + `<p><a href="${esc(f.url)}">Open ${/'s /.test(f.title) ? '' : 'the '}${esc(f.title.replace(' - ', '–').replace(/'/g, '’'))}</a></p>`;
+  // how much of the sky the tallest card hides, tried on a copy that nobody sees
+  const cardRoom = () => {
+    const copy = card.cloneNode(); copy.removeAttribute('aria-live'); copy.className = 'bar'; copy.style.visibility = 'hidden'; card.after(copy);
+    const room = Math.max(...pairs.flatMap(g => [null, ...g.kids].map(k => { copy.innerHTML = cardText(g, k); return size()[1] - copy.offsetTop; }))); copy.remove(); return room;
   };
+  const home = (now, settled) => { const [w, h] = size(), [l, t, r, b] = bounds; if (tall) return fly({ x: 380, y: 1010, s: w / 790 }, now ? 0 : 700);
+    // names, and the children of an open family, keep their size on screen however small the sky is: [where they hang from, how far down in pixels]. The titles of the charts take 56 pixels above them
+    const room = h - cardRoom(), hang = [[b, 10], ...groups.flatMap(g => g.still ? g.kids.filter(k => k.still).map(k => [k.p0[1] + k.r * 1.3, 32]) : [[g.home[1] + 17, Math.max(0, ...g.kids.map(k => k.fan[1])) * 1.3 + 32]])];
+    const s = Math.min(w / 1980, ...hang.map(([y, px]) => (room - px - 56) / (y - t))), spare = Math.min(600, w / s - 1980), squeezed = (180 + spare * .3) * s < 122;
+    if ((Math.abs(spare - extra) > 60 || squeezed !== tight) && !settled) { extra = spare; tight = squeezed; build(); return home(true, true); }
+    const deep = Math.max(...hang.map(([y, px]) => y * s + px)); fly({ x: (l + r) / 2, y: ((t * s - 56 + deep) / 2 + (h - room) / 2) / s, s }, now ? 0 : 700); rested = cam; };
+  const cardText = (g, k) => {
+    const who = k ? [k.name] : g.names, up = k ? [g] : g.parents, kids = k ? (k.own ? k.own.kids : []) : g.kids, f = g.clan || g.files[g.files.length - 1];
+    return `<h2>${who.map(esc).join(' and ')}</h2><div class="folk">` + (up.length ? `<p><b>${k ? 'Child of' : g.names.length > 1 && up.length > 1 ? 'Children of' : esc(g.names.find(n => up[0].kids.some(q => same(q.name, n))) || '') + ', child of'}</b> ${up.map(u => esc(u.names.join(' and '))).join('; and ')}</p>` : '') + (kids.length ? `<p class="kids"><b>Children</b> ${kids.map(q => esc(q.name)).join(', ')}</p>` : '') + `</div><p><a href="${esc(f.url)}">Open ${/'s /.test(f.title) ? '' : 'the '}${esc(f.title.replace(' - ', '–').replace(/'/g, '’'))}</a></p>`;
+  };
+  const say = () => { card.innerHTML = active ? cardText(active, over) : hint; card.classList.toggle('bar', !!active); };
   // Lights up a couple's children where they stand as grown-ups: their own star and name, not the person they married, and the line to them.
   // Children with no family of their own are drawn with their parents, and light up with them.
   const light = g => {
@@ -262,12 +276,12 @@ if (stage) {
   const point = k => { if (k === over) return; over = k; $$('.star.on', stage).forEach(e => e.classList.remove('on')); if (k && k.el) k.el.classList.add('on'); say(); };
   // moves in on a couple and keeps the family clear of the card
   const zoomTo = g => {
-    const [w, h] = size(), ring = !g.still && !g.sun, best = tall ? .95 : 1.35; open(g); if (!tall) card.classList.remove('aside'); const low = tall ? card.offsetHeight : g.sun ? 70 : 0, left = tall ? 0 : card.offsetWidth + 40;
+    const [w, h] = size(), ring = !g.still && !g.sun, best = tall ? .95 : 1.35; open(g); const low = h - card.offsetTop;
     const grown = g.kids.filter(k => k.own && k.own.home).flatMap(k => [-50, 30].map(y => [k.own.home[0], k.own.home[1] + y]));
     const pts = g.sun ? [...[[-320, -375], [320, 325]].map(q => [g.home[0] + q[0], g.home[1] + q[1]]), ...grown] : [...grown, g.home, ...g.kids.map(k => ring ? [g.home[0] + k.fan[0] * 1.3 / best, g.home[1] + k.fan[1] * 1.3 / best] : k.p0).filter(Boolean)];
-    const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]), wide = Math.max(...xs) - Math.min(...xs), high = Math.max(...ys) - Math.min(...ys), pad = g.sun ? 20 : 130;
-    const s = Math.min(best, (w - left - pad) / (wide || 1), (h - low - pad) / (high || 1)); if (ring) open(g, Math.max(s, .8)); if (!tall) card.classList.remove('aside');
-    fly({ x: (Math.max(...xs) + Math.min(...xs)) / 2 - left / 2 / s, y: (Math.max(...ys) + Math.min(...ys)) / 2 + low / 2 / s, s });
+    const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]), wide = Math.max(...xs) - Math.min(...xs), high = Math.max(...ys) - Math.min(...ys), names = tall && g === middle ? Math.max(0, ...g.kids.filter(k => k.own).map(k => $$('.pa', k.own.el)[0].getComputedTextLength() * cam.s)) : 0, pad = g.sun ? 20 : names ? names * 2 + 70 * .55 + 10 : 130;
+    const s = Math.min(best, (w - pad) / (wide || 1), (h - low - pad) / (high || 1)); if (ring) open(g, Math.max(s, .8));
+    fly({ x: (Math.max(...xs) + Math.min(...xs)) / 2, y: (Math.max(...ys) + Math.min(...ys)) / 2 + low / 2 / s, s });
   };
   const pick = e => {
     const b = stage.getBoundingClientRect(), [w, h] = size(), x = cam.x + (e.clientX - b.left - w / 2) / cam.s, y = cam.y + (e.clientY - b.top - h / 2) / cam.s, px = 1 / cam.s, g = active;
@@ -299,8 +313,9 @@ if (stage) {
     const all = [...clans.map(c => c.root), ...groups]; all.forEach(g => { g.names.forEach(m => { if (m.toLowerCase().includes(q)) { hits.push({ g }); seen.push(m); } }); }); all.forEach(g => g.kids.forEach(k => { if (k.el && k.name.toLowerCase().includes(q) && !seen.some(m => same(m, k.name))) { hits.push({ g, k }); seen.push(k.name); } })); hits = hits.filter((h, i) => hits.findIndex(o => o.g === h.g && o.k === h.k) === i);
     if (hits.length) visit(); else { count.textContent = 'No match'; open(null); } });
   box.form.addEventListener('submit', e => { e.preventDefault(); if (hits.length) { n = (n + 1) % hits.length; visit(); } });
-  build(); const slug = location.hash.slice(1), start = slug && files.find(f => f.url.includes('/' + slug + '/')); if (start) requestAnimationFrame(() => zoomTo(start.root));
-  let was = tall; new ResizeObserver(() => { const t = stage.clientWidth < stage.clientHeight; if (t !== was) { was = t; build(); } else show(); }).observe(stage);
+  build(); home(true); document.fonts.ready.then(() => { if (cam === rested && !active) home(true); }); // the site's own letters may make a card taller
+  const slug = location.hash.slice(1), start = slug && files.find(f => f.url.includes('/' + slug + '/')); if (start) requestAnimationFrame(() => zoomTo(start.root));
+  let was = tall; new ResizeObserver(() => { const t = stage.clientWidth < stage.clientHeight; if (t !== was) { was = t; build(); home(true); } else if (!t && !active) home(true); else show(); }).observe(stage);
 }
 
 /* ---------- Plates ----------
