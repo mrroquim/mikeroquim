@@ -23,7 +23,7 @@ const everyone = f => [...(f.founders || []).flatMap(c => c.names), ...(f.branch
 /* ---------- Drawing the sky ---------- */
 const spark = r => { const k = r * .13; return `M0 ${-r}Q${k} ${-k} ${r} 0 ${k} ${k} 0 ${r} ${-k} ${k} ${-r} 0 ${-k} ${-k} 0 ${-r}Z`; };
 const starArt = (r, me) => `<g class="s"><circle class="halo" r="${n1(r * 2.1)}" fill="url(#${me ? 'sun-glow' : 'star-glow'})"/><path class="ray" transform="rotate(45) scale(.55)" d="${spark(r)}"/><path d="${spark(r)}"/></g>`;
-const starAt = ([x, y], r, name, me, inner = '') => `<g class="star${me ? ' me' : ''}" data-n="${esc(name)}" transform="translate(${n1(x)} ${n1(y)})">${starArt(r, me)}${inner}</g>`;
+const starAt = ([x, y], r, name, me, inner = '', who = '') => `<g class="star${me ? ' me' : ''}"${who === '' ? '' : ` data-who="${who}"`} data-n="${esc(name)}" transform="translate(${n1(x)} ${n1(y)})">${starArt(r, me)}${inner}</g>`;
 const GLOWS = `<defs><radialGradient id="disc-sky"><stop stop-color="#2a2a86"/><stop offset=".6" stop-color="#17175a"/><stop offset="1" stop-color="#0d0d3d"/></radialGradient>
 <radialGradient id="milky-way"><stop stop-color="#8a7bff" stop-opacity=".5"/><stop offset=".55" stop-color="#6b4fd8" stop-opacity=".2"/><stop offset="1" stop-color="#6b4fd8" stop-opacity="0"/></radialGradient>
 <radialGradient id="sun-glow"><stop stop-color="#ff9900" stop-opacity=".7"/><stop offset="1" stop-color="#ff9900" stop-opacity="0"/></radialGradient>
@@ -58,14 +58,16 @@ function layRing(groups, [cx, cy], start, sweep, rnd) {
 // where the children go when a couple opens up
 const fan = g => { const n = g.kids.length, spread = Math.min(236, (n < 4 ? 62 : 48) * (n - 1)); g.kids.forEach((k, i) => { const a = g.mid + (n > 1 ? (i / (n - 1) - .5) * spread : 0); k.fan = at(a, n < 4 ? 86 : i % 2 ? 116 : 76); k.up = k.fan[1] < -22; }); };
 const about = g => g.names.join(' and ') + (g.kids.length ? '. Children: ' + g.kids.map(k => k.name).join(', ') : '');
+// both names of a couple, each on its own so that one can light up without the other
+const duoText = (g, mark) => g.short.map((n, i) => `<tspan data-who="${i}"${mark && g.names[i] === mark ? ' class="me"' : ''}>${esc(n)}</tspan>`).join(' &amp; ');
 const couple = (g, i) => {
   const mate = at(g.mid + 140, 21), side = Math.abs(Math.cos(g.mid * RAD)) > .55, up = !side && Math.sin(g.mid * RAD) > 0;
   let s = g.from ? line(g.from, g.home, 48, 26, 'stem') : '', web = '';
   g.kids.forEach((k, j) => { s += `<line class="link kin-line"/>`; if (j) web += line(g.kids[j - 1].p0, k.p0, 13, 13, 'web'); });
   s += web + g.kids.map(k => starAt(k.p0, k.r, k.name, k.me, `<text y="${n1((k.up ? -1 : 1) * k.r * 1.25)}" dy="${k.up ? '-.3em' : '.95em'}" text-anchor="middle">${esc(k.short)}</text>`)).join('');
-  if (g.names[1]) s += `<circle class="orbit" cx="${n1(g.home[0])}" cy="${n1(g.home[1])}" r="21"/>` + starAt([g.home[0] + mate[0], g.home[1] + mate[1]], 8.3, g.names[1], false);
-  s += starAt(g.home, 15, g.names[0], g.me);
-  s += `<text class="pa" x="${n1(g.home[0] - (side ? Math.sign(Math.cos(g.mid * RAD)) * 18 : 0))}" y="${n1(g.home[1] + (up ? -28 : 28))}" dy="${up ? '-.2em' : '.85em'}" text-anchor="middle">${esc(g.short.join(' & '))}</text>`;
+  if (g.names[1]) s += `<circle class="orbit" cx="${n1(g.home[0])}" cy="${n1(g.home[1])}" r="21"/>` + starAt([g.home[0] + mate[0], g.home[1] + mate[1]], 8.3, g.names[1], false, '', 1);
+  s += starAt(g.home, 15, g.names[0], g.me, '', 0);
+  s += `<text class="pa" x="${n1(g.home[0] - (side ? Math.sign(Math.cos(g.mid * RAD)) * 18 : 0))}" y="${n1(g.home[1] + (up ? -28 : 28))}" dy="${up ? '-.2em' : '.85em'}" text-anchor="middle">${duoText(g)}</text>`;
   return `<g class="branch" data-i="${i}" tabindex="0" role="button" aria-label="${esc(about(g))}">${s}</g>`;
 };
 // open: 0 at rest, 1 fanned out. size: how far the fan reaches
@@ -180,13 +182,14 @@ if (stage) {
   pairs.forEach(g => { g.me = g.names.includes(mark); g.short = g.names.map(n => short(n, true)); g.kids.forEach(k => { k.short = short(k.name); k.me = k.name === mark; k.own = pairOf(k.name); }); g.parents = pairs.filter(p => p.kids.some(k => g.names.some(n => same(n, k.name)))); });
   const clans = files.filter(f => f.root.clan === f), middle = pairs.find(g => clans.length > 1 && g.parents.includes(clans[0].root) && g.parents.includes(clans[1].root));
   const card = document.getElementById('card'), hint = card.innerHTML = `<p>${touch ? 'Tap a star to open a family. Drag to move, pinch to zoom.' : 'Point at a star to open a family. Drag to move, scroll to zoom.'}</p>`;
-  let cam = { x: 0, y: 0, s: 1 }, bounds, groups, singles, tall, active = null, over = null, run = 0, world;
+  let cam = { x: 0, y: 0, s: 1 }, bounds, groups, singles, tall, active = null, over = null, run = 0, world, ties;
 
   function build() {
     tall = stage.clientWidth < stage.clientHeight; groups = []; singles = []; active = over = null;
     pairs.forEach(g => { delete g.home; g.kids.forEach(k => delete k.p0); });
     const spots = clans.map((c, i) => tall ? [380, 340 + i * 1370] : [400 + i * 1200, 430]), M = tall ? [380, 820] : [1000, 215];
-    let art = '', wires = '', stars = '', id = 0;
+    let art = '', wires = '', stars = '', id = 0; ties = [];
+    const tie = (from, to, p, q, a = 26, b = 26) => { ties.push({ from, to }); wires += line(p, q, a, b, 'stem'); };
     const add = (g, i) => { groups.push(g); stars += couple(g, groups.length - 1); };
     clans.forEach((c, i) => {
       const [x, y] = spots[i], rnd = random(c.title), d = disc(rnd), root = c.root, ring = root.kids.map(k => k.own).filter(g => g && g !== middle);
@@ -194,23 +197,23 @@ if (stage) {
       layRing(ring, [x, y], toward + gap, 360 - gap * 2, rnd); ring.forEach(g => { add(g); });
       art += `<g transform="translate(${x} ${y})">${d.base}${d.sky}${d.rim}${ring.map(g => rimName(g, 'sky-rim' + id++)).join('')}<text class="clan-name" y="-345" text-anchor="middle">${esc(c.title.replace(' - ', '–'))}</text></g>`;
       Object.assign(root, { home: [x, y], mid: 0, sun: true });
-      if (i < 2 && middle) wires += line([x, y], M, 48, 30, 'stem');
-      stars += `<g class="couple" data-sun="${i}" tabindex="0" role="button" aria-label="${esc(about(root))}" transform="translate(${x} ${y})">${eclipse()}<text class="pa" y="50" dy=".8em" text-anchor="middle">${esc(root.short.join(' & '))}</text></g>`;
+      if (i < 2 && middle) tie(root, middle, [x, y], M, 48, 30);
+      stars += `<g class="couple" data-sun="${i}" tabindex="0" role="button" aria-label="${esc(about(root))}" transform="translate(${x} ${y})">${eclipse()}<text class="pa" y="50" dy=".8em" text-anchor="middle">${duoText(root)}</text></g>`;
     });
     if (middle) {
       const put = (g, p, mid) => { Object.assign(g, { home: p, mid, from: null, still: true }); };
       const own = middle.kids.filter(k => k.own), alone = middle.kids.filter(k => !k.own); put(middle, M, tall ? 0 : 90);
-      own.forEach((k, i) => { const side = i - (own.length - 1) / 2, p = tall ? [M[0] + side * 300, M[1] + 190] : [M[0] + side * 270, M[1] + 385], g = k.own; put(g, p, 90); k.p0 = p; k.pair = g; wires += line(M, p, 26, 26, 'stem');
+      own.forEach((k, i) => { const side = i - (own.length - 1) / 2, p = tall ? [M[0] + side * 300, M[1] + 190] : [M[0] + side * 270, M[1] + 385], g = k.own; put(g, p, 90); k.p0 = p; k.pair = g; tie(middle, g, M, p);
         g.kids.forEach((q, j) => { q.p0 = tall ? [p[0] + (j - (g.kids.length - 1) / 2) * 145 + side * 80, p[1] + 170 + j % 2 * 70] : [p[0] + (j - (g.kids.length - 1) / 2) * 128 + side * 74, p[1] + ((side < 0) === (j % 2 === 0) ? 232 : 184)]; q.r = q.me ? 17 : 11; q.still = true; });
-        g.parents.filter(e => e !== middle && !e.home).forEach(e => { const q = tall ? [p[0] + (side < 0 ? -170 : 170), p[1] - 115] : [p[0] + (side < 0 ? -215 : 215), p[1] + 135]; put(e, q, 90); e.inlaw = true; wires += line(p, q, 26, 26, 'stem'); });
+        g.parents.filter(e => e !== middle && !e.home).forEach(e => { const q = tall ? [p[0] + (side < 0 ? -170 : 170), p[1] - 115] : [p[0] + (side < 0 ? -215 : 215), p[1] + 135]; put(e, q, 90); e.inlaw = true; tie(e, g, p, q); });
       });
       alone.forEach((k, i) => { k.p0 = tall ? [M[0] + 180, M[1] - 20 - i * 70] : [M[0] + (i - (alone.length - 1) / 2) * 150, M[1] + 215]; k.r = 11; k.still = true; });
       [middle, ...own.map(k => k.own), ...own.flatMap(k => k.own.parents)].filter((g, i, a) => a.indexOf(g) === i && g.home).forEach(g => {
         const solo = g.kids.filter(k => k.still); let s = '';
         solo.forEach(k => { s += line(g.home, k.p0, 26, k.r * 1.6) + starAt(k.p0, k.r, k.name, k.me, `<text y="${n1(k.r * 1.3)}" dy=".95em" text-anchor="middle">${esc(k.short)}</text>`); });
         const m = at(-40, 21), side = g.home[0] < M[0] ? -1 : g.home[0] > M[0] ? 1 : 0, label = g === middle ? (tall ? [-30, 0, 'end', '.35em'] : [0, -30, 'middle', '-.2em']) : g.inlaw ? (tall ? [side * 62, -28, side < 0 ? 'start' : 'end', '0'] : [0, 28, 'middle', '.85em']) : [side * 30, 0, side < 0 ? 'end' : 'start', '.35em'];
-        if (g.names[1]) s += `<circle class="orbit" cx="${n1(g.home[0])}" cy="${n1(g.home[1])}" r="21"/>` + starAt([g.home[0] + m[0], g.home[1] + m[1]], 8.3, g.names[1]);
-        s += starAt(g.home, g.me ? 18 : 15, g.names[0], g.me) + `<text class="pa" x="${n1(g.home[0] + label[0])}" y="${n1(g.home[1] + label[1])}" dy="${label[3]}" text-anchor="${label[2]}">${g.short.map((n, i) => g.names[i] === mark ? `<tspan class="me">${n}</tspan>` : esc(n)).join(' &amp; ')}</text>`;
+        if (g.names[1]) s += `<circle class="orbit" cx="${n1(g.home[0])}" cy="${n1(g.home[1])}" r="21"/>` + starAt([g.home[0] + m[0], g.home[1] + m[1]], 8.3, g.names[1], false, '', 1);
+        s += starAt(g.home, g.me ? 18 : 15, g.names[0], g.me, '', 0) + `<text class="pa" x="${n1(g.home[0] + label[0])}" y="${n1(g.home[1] + label[1])}" dy="${label[3]}" text-anchor="${label[2]}">${duoText(g, mark)}</text>`;
         groups.push(g); stars += `<g class="branch still" data-i="${groups.length - 1}" tabindex="0" role="button" aria-label="${esc(about(g))}">${s}</g>`;
       });
     }
@@ -218,7 +221,9 @@ if (stage) {
     for (let i = 0; i < 420; i++) far += `<circle cx="${n1(mix(-900, 2900, rnd()))}" cy="${n1(mix(-900, 2500, rnd()))}" r="${n1(.6 + rnd() * 1.3)}" opacity="${(.25 + rnd() * .6).toFixed(2)}"/>`;
     stage.classList.toggle('tall', tall); stage.innerHTML = GLOWS + `<g class="world"><g class="dust">${far}</g>${art}${wires}${stars}</g>`; world = stage.querySelector('.world');
     $$('.branch', stage).forEach((el, i) => { const g = groups[i]; if (g.still) { g.el = el; const s = $$('.star', el); g.kids.filter(k => k.still).forEach((k, j) => { k.el = s[j]; k.p = k.p0; }); } else hook(g, el); });
-    clans.forEach((c, i) => { c.root.el = $$('.couple', stage)[i]; }); home(true);
+    clans.forEach((c, i) => { c.root.el = $$('.couple', stage)[i]; });
+    const rims = $$('.rim-name', stage), stems = $$('.world > .stem', stage);
+    groups.filter(g => !g.still).forEach((g, i) => { g.rim = rims[i]; }); ties.forEach((t, i) => { t.el = stems[i]; }); home(true);
   }
   const size = () => [stage.clientWidth, stage.clientHeight];
   const show = () => { const [w, h] = size(); world.setAttribute('transform', `translate(${n1(w / 2 - cam.x * cam.s)} ${n1(h / 2 - cam.y * cam.s)}) scale(${cam.s.toFixed(3)})`); stage.style.setProperty('--px', 1 / cam.s); stage.style.setProperty('--rim', Math.max(1 / cam.s, .6)); stage.classList.toggle('close', cam.s > 1.55); };
@@ -232,18 +237,28 @@ if (stage) {
     card.classList.toggle('aside', (g.home[0] - cam.x) * cam.s < 0);
     card.innerHTML = `<h2>${who.map(esc).join(' and ')}</h2>` + (up.length ? `<p><b>${k ? 'Child of' : g.names.length > 1 && up.length > 1 ? 'Children of' : esc(g.names.find(n => up[0].kids.some(q => same(q.name, n))) || '') + ', child of'}</b> ${up.map(u => esc(u.names.join(' and '))).join('; and ')}</p>` : '') + (kids.length ? `<p class="kids"><b>Children</b> ${kids.map(q => esc(q.name)).join(', ')}</p>` : '') + `<p><a href="${esc(f.url)}">Open ${/'s /.test(f.title) ? '' : 'the '}${esc(f.title.replace(' - ', '–').replace(/'/g, '’'))}</a></p>`;
   };
+  // Lights up a couple's children where they stand as grown-ups: their own star and name, not the person they married, and the line to them.
+  // Children with no family of their own are drawn with their parents, and light up with them.
+  const light = g => {
+    $$('.lit,.kin', stage).forEach(e => e.classList.remove('lit', 'kin')); if (!g) return;
+    g.kids.filter(k => k.own && k.own.home).forEach(k => {
+      const own = k.own, who = own.names.findIndex(n => same(n, k.name)), tie = ties.find(t => t.from === g && t.to === own); own.el.classList.add('kin');
+      [...$$(`[data-who="${who}"]`, own.el), who ? null : own.rim, tie ? tie.el : own.el.querySelector('.stem')].forEach(e => e && e.classList.add('lit'));
+    });
+  };
   // opens a couple where it stands: its children fan out and get their names
   const open = (g, scale) => {
     if (g === active && !scale) return; const was = active, fresh = g !== active; active = g;
-    if (fresh) { over = null; $$('.star.on', stage).forEach(e => e.classList.remove('on')); stage.classList.toggle('zoomed', !!g); $$('.branch,.couple', stage).forEach(el => el.classList.toggle('on', !!g && el === g.el)); if (g && g.el) world.append(g.el); say(); }
+    if (fresh) { over = null; $$('.star.on', stage).forEach(e => e.classList.remove('on')); stage.classList.toggle('zoomed', !!g); $$('.branch,.couple', stage).forEach(el => el.classList.toggle('on', !!g && el === g.el)); groups.forEach(q => q.rim && q.rim.classList.toggle('on', q === g)); light(g); if (g && g.el) world.append(g.el); say(); }
     const reach = Math.max(.62, 1.3 / (scale || cam.s)), t0 = performance.now(), moves = groups.filter(q => !q.still && (q === g || q === was || q.open > 0)).map(q => ({ q, a: q.open || 0, b: q === g ? 1 : 0, r: q.reach || reach, z: q === g ? reach : q.reach || reach, turn: q.turn = (q.turn || 0) + 1 }));
     const step = now => { const t = calm ? 1 : Math.min(1, Math.max(0, now - t0) / 420), e = ease(t); moves.forEach(m => { if (m.q.turn !== m.turn) return; m.q.reach = mix(m.a ? m.r : m.z, m.z, e); place(m.q, mix(m.a, m.b, e), m.q.reach); }); if (t < 1) requestAnimationFrame(step); }; requestAnimationFrame(step);
   };
   const point = k => { if (k === over) return; over = k; $$('.star.on', stage).forEach(e => e.classList.remove('on')); if (k && k.el) k.el.classList.add('on'); say(); };
   // moves in on a couple and keeps the family clear of the card
   const zoomTo = g => {
-    const [w, h] = size(), ring = !g.still && !g.sun, best = tall ? .95 : 1.35; open(g); if (!tall) card.classList.remove('aside'); const low = tall ? card.offsetHeight : 0, left = tall ? 0 : card.offsetWidth + 40;
-    const pts = g.sun ? [[-320, -340], [320, 320]].map(q => [g.home[0] + q[0], g.home[1] + q[1]]) : [g.home, ...g.kids.map(k => ring ? [g.home[0] + k.fan[0] * 1.3 / best, g.home[1] + k.fan[1] * 1.3 / best] : k.p0).filter(Boolean)];
+    const [w, h] = size(), ring = !g.still && !g.sun, best = tall ? .95 : 1.35; open(g); if (!tall) card.classList.remove('aside'); const low = tall ? card.offsetHeight : g.sun ? 70 : 0, left = tall ? 0 : card.offsetWidth + 40;
+    const grown = g.kids.filter(k => k.own && k.own.home).flatMap(k => [-50, 30].map(y => [k.own.home[0], k.own.home[1] + y]));
+    const pts = g.sun ? [...[[-320, -375], [320, 325]].map(q => [g.home[0] + q[0], g.home[1] + q[1]]), ...grown] : [...grown, g.home, ...g.kids.map(k => ring ? [g.home[0] + k.fan[0] * 1.3 / best, g.home[1] + k.fan[1] * 1.3 / best] : k.p0).filter(Boolean)];
     const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]), wide = Math.max(...xs) - Math.min(...xs), high = Math.max(...ys) - Math.min(...ys), pad = g.sun ? 20 : 130;
     const s = Math.min(best, (w - left - pad) / (wide || 1), (h - low - pad) / (high || 1)); if (ring) open(g, Math.max(s, .8)); if (!tall) card.classList.remove('aside');
     fly({ x: (Math.max(...xs) + Math.min(...xs)) / 2 - left / 2 / s, y: (Math.max(...ys) + Math.min(...ys)) / 2 + low / 2 / s, s });
