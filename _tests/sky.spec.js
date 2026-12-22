@@ -25,10 +25,20 @@ test('searching the family sky for a name finds that person', async ({ page }) =
 
 test('every name written on the family sky can be searched', async ({ page }) => {
   const missed = await page.evaluate(() => {
-    const box = document.getElementById('sky-who'), labels = [...document.querySelectorAll('#sky text:not(.clan-name)')].flatMap(t => t.textContent.split(' & '));
+    const box = document.getElementById('sky-who'), written = [...document.querySelectorAll('#sky text:not(.clan-name)')].map(t => t.textContent);
+    // a couple's label is tried whole, and then each of its names
+    const labels = written.flatMap(t => [t, ...t.split(' & ')]);
     return [...new Set(labels)].filter(name => { box.value = name; box.dispatchEvent(new Event('input')); return document.getElementById('sky-found').textContent === 'No match'; });
   });
   expect(missed).toEqual([]);
+});
+
+test('a couple can be searched as the sky and the card write them, and two people who are not a couple cannot', async ({ page }) => {
+  const couples = await page.locator('#sky text:not(.clan-name)').evaluateAll(els => els.map(t => t.textContent.split(' & ')).filter(names => names.length === 2)), [one, other] = couples, field = page.getByLabel('Find a name');
+  await field.fill(one.join(' & ')); await expect(page.locator('#sky-found')).toHaveText('1 match');
+  const names = await heading(page).textContent();
+  await field.fill(names); await expect(page.locator('#sky-found')).toHaveText('1 match'); await expect(heading(page)).toHaveText(names);
+  await field.fill(`${one[0]} & ${other[1]}`); await expect(page.locator('#sky-found')).toHaveText('No match');
 });
 
 test('a nickname finds its person on the family sky', async ({ page }) => {

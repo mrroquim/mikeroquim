@@ -81,7 +81,13 @@ A blank line starts a new verse.
 
 Open the family's file and add a line under `children:`. Line it up exactly with the names above it.
 
-To let people find someone by a nickname, open `_data/nicknames.yml` and add a line like the ones there: the full name, a colon, then the nicknames in square brackets.
+To let people find someone by a nickname, open `_data/nicknames.yml` and add a line like this one: the full name, a colon, then the nicknames in square brackets.
+
+```
+Melinda Rabanal Remolete: [Mel, Biday]
+```
+
+Spell the full name exactly as it is in the family's file, or the nickname won't find anyone.
 
 ## Before you save
 

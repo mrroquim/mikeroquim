@@ -124,7 +124,7 @@ body:has(.skypage){display:flex;flex-direction:column;height:100vh;height:100dvh
 .plates a:hover span{text-decoration:underline;text-decoration-thickness:2px}
 .plates svg{width:100%;max-width:19rem;margin:0 auto 1rem;overflow:visible}.empty text{font-size:70px;font-weight:600;letter-spacing:-3px;fill:var(--ink)}
 .food{transition:transform .7s cubic-bezier(.2,.7,.2,1);transform-origin:center;transform-box:view-box}.plates a:hover .food,.dish .plate:hover .food{transform:rotate(24deg)}
-.to-come{font:650 1.3rem/1.2 var(--sans);letter-spacing:-.01em;color:inherit;background:none;border:0;padding:.4rem .5rem;margin-top:-.4rem;cursor:pointer;text-decoration:underline;text-underline-offset:.2em;text-decoration-thickness:1px}.to-come:hover{text-decoration-thickness:2px}
+.to-come{font:650 1.3rem/1.2 var(--sans);letter-spacing:-.01em;color:inherit;background:none;border:0;padding:0;display:block;width:100%;cursor:pointer}.to-come span{text-decoration:underline;text-underline-offset:.2em;text-decoration-thickness:1px}.to-come:hover span{text-decoration-thickness:2px}
 #dishes{grid-column:1/-1;border-top:3px dotted var(--ink);padding-top:1.5rem}#dishes ul{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,max(9rem,22%)),1fr));gap:.7rem 1.5rem}#dishes ul li{text-align:left;line-height:1.3}
 /* Without scripts the button can't open the list, so it is open */
 html:not([data-theme]) #dishes[hidden]{display:block}
@@ -151,13 +151,13 @@ html:not([data-theme]) #dishes[hidden]{display:block}
 .strip small{font-size:1rem;border-top:3px solid var(--ink);width:100%;text-align:center;padding-top:.5rem;margin-top:.5rem;line-height:1.3}.strip small b{display:block;font-weight:700}.strip .again{visibility:hidden}.strip .none small{color:var(--faint)}
 .dot{width:3rem;height:3rem;border:0;background:none;padding:0;display:grid;place-items:center;cursor:pointer}
 .dot::before{content:"";width:1.55rem;height:1.55rem;background:var(--c);border:3px solid var(--ink);transform:rotate(45deg);transition:transform .2s}
-.dot:hover::before{transform:rotate(45deg) scale(1.18)}.dot[aria-pressed=true]::before{transform:rotate(45deg);outline:3px solid var(--ink);outline-offset:3px}
+.dot:hover::before{transform:rotate(45deg) scale(1.18)}.dot[aria-pressed=true]::before{transform:rotate(45deg) scale(1.1);outline:3px solid var(--ink);outline-offset:2px}
 .note{margin-top:2.25rem;background:var(--c);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.4fr);gap:.75rem 3rem;padding:2rem 2.25rem;min-height:9rem;align-items:center;transition:background .25s}.note.farewell{--c:var(--leave)}
 .note.birthday{--c:var(--news)}.note.trip{--c:var(--rose)}.note.gathering{--c:var(--cook)}
 :is(.skyhead,.finder) input,.zoom button{box-shadow:inset 0 0 0 1.5px var(--field-edge)}.plate .ln{stroke:var(--deep)}
 @media screen{[data-theme=dark] .ing .pic{background:var(--tile);border-radius:50%;padding:.35rem}}
 .note h3+p{margin-top:.4rem}.note .line{font-size:clamp(1.4rem,2.6vw,2rem);line-height:1.25;letter-spacing:-.015em;font-weight:500;text-wrap:pretty}
-.more{margin-top:1.75rem}.more a{display:inline-flex;align-items:center;min-height:2.75rem;font-weight:600}
+.more{margin-top:1.75rem}.head .more{margin-top:.5rem}.more a{display:inline-flex;align-items:center;min-height:2.75rem;font-weight:600}
 .log{margin-top:3.5rem}.log article,.fresh article{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.4fr);gap:.4rem 3rem}
 .log article{border-top:1px solid var(--rule);padding:1.75rem 0}.log .month{position:relative;padding-left:2.4rem;font-weight:600}
 .log .month::before{content:"";position:absolute;left:.3rem;top:.3em;width:1rem;height:1rem;background:var(--c,#fff);border:2.5px solid var(--ink);transform:rotate(45deg)}
@@ -192,4 +192,4 @@ footer{background:var(--navy);color:var(--soft)}footer .wrap{display:flex;flex-w
 @media(max-width:46rem){header nav{order:1;width:100%}}
 @media(max-width:40rem){nav{gap:0 .5rem;width:100%;justify-content:space-between;font-size:clamp(.875rem,4.2vw,1.0625rem);letter-spacing:-.01em}.dish .wrap{grid-template-columns:minmax(0,1fr);padding-top:1.5rem}.dish .plate{justify-self:center;max-width:15rem}.plates.small{grid-template-columns:repeat(2,minmax(0,1fr))}.steps li{padding-left:4.25rem}.steps li::before,.steps li::after{left:.4rem}}
 @media print{header,footer,.skip,.back,.more-dishes,.dish .plate{display:none!important}.dish{background:none}.dish .wrap,.method .wrap{padding-block:1rem}.dish h1{font-size:2.4rem}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important}@view-transition{navigation:none}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important}.dot[aria-pressed=true]::before{transform:rotate(45deg)}@view-transition{navigation:none}}
