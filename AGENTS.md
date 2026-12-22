@@ -39,7 +39,7 @@ If Mike's request includes any of these, leave it out, put a marker such as `[ph
 - The starry background, the eclipse in the name, the orange cookbook and the diamond bullets come from the original site. Keep them.
 - Each part has its own color: family navy and pale teal, cookbook orange, announcements yellow, poems pink. Color or an underline on text means it is a link.
 - The round star charts are drawn by `assets/site.js` from the family files. Adding a name to a file adds its star. Pointing at or tapping a couple zooms in and fans out their children.
-- `/family/sky/` joins every family file into one sky. People are matched by first name, last name, middle initial and Jr./Sr./III, so spell a person the same way in each file.
+- `/family/sky/` joins every family file into one sky. Opening a couple lights up their children wherever they stand, and nobody else. People are matched by first name, last name, middle initial and Jr./Sr./III, so spell a person the same way in each file.
 - Check changes at phone width. Mike's visitors include older relatives, so keep text large and high in contrast.
 
 ## Checks
