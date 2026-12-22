@@ -22,7 +22,7 @@ layout: default
   <h2>Announcements</h2>
   {% capture latest %}{% for a in all %}{% unless a.original %}{% if fresh < 3 %}{% assign fresh = fresh | plus: 1 %}{% include announcement-row.html item=a %}{% endif %}{% endunless %}{% endfor %}{% endcapture %}{% if fresh > 0 %}<div class="fresh">{{ latest }}</div>{% endif %}
   {% include strip.html %}
-  <p class="more"><a href="{{ '/anouncements/' | relative_url }}">See all announcements</a></p>
+  <p class="more"><a href="{{ '/announcements/' | relative_url }}">See all announcements</a></p>
 </div></section>
 
 {% assign picked = false %}{% for p in site.poems %}{% if p.quote and picked == false %}{% assign picked = true %}
