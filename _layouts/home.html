@@ -15,6 +15,7 @@ layout: default
 <section class="cook"><div class="wrap">
   <div class="head"><h2>Cookbook</h2>{% for p in site.pages %}{% if p.layout == 'cookbook' %}<p class="serif">{{ p.dedication | escape }}</p>{% endif %}{% endfor %}</div>
   {% include plates.html %}
+  <p class="more"><a href="{{ '/cookbook/' | relative_url }}">See the whole cookbook</a></p>
 </div></section>
 
 {% assign all = site.announcements | reverse %}{% assign fresh = 0 %}

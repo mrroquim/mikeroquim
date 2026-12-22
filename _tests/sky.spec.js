@@ -23,6 +23,22 @@ test('searching the family sky for a name finds that person', async ({ page }) =
   await expect(heading(page)).toContainText(name);
 });
 
+test('every name written on the family sky can be searched', async ({ page }) => {
+  const missed = await page.evaluate(() => {
+    const box = document.getElementById('sky-who'), labels = [...document.querySelectorAll('#sky text:not(.clan-name)')].flatMap(t => t.textContent.split(' & '));
+    return [...new Set(labels)].filter(name => { box.value = name; box.dispatchEvent(new Event('input')); return document.getElementById('sky-found').textContent === 'No match'; });
+  });
+  expect(missed).toEqual([]);
+});
+
+test('a nickname finds its person on the family sky', async ({ page }) => {
+  const { nicknames, families } = await page.evaluate(() => ({ nicknames: JSON.parse(document.getElementById('nicknames').textContent), families: document.getElementById('families').textContent }));
+  for (const [name, nicks] of Object.entries(nicknames)) {
+    expect(families, 'a nickname belongs to a name spelled as in the family files').toContain(JSON.stringify(name));
+    for (const nick of nicks) { await page.getByLabel('Find a name').fill(nick); await expect(heading(page), nick).toContainText(name); }
+  }
+});
+
 test('searching the family sky for nobody says so', async ({ page }) => {
   await page.getByLabel('Find a name').fill('zzzz');
   await expect(page.locator('#sky-found')).toHaveText('No match');

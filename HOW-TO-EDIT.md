@@ -25,6 +25,7 @@ The file `AGENTS.md` tells the assistant how the site works and what to leave ou
 | Announcements | `_announcements` folder |
 | Poems | `_poems` folder |
 | Families | `_families` folder |
+| Nicknames the family search understands | `_data/nicknames.yml` |
 | Cookbook introduction | `cookbook.md` |
 | List of dishes with no recipe yet | `_data/dishes.yml` |
 
@@ -79,6 +80,8 @@ A blank line starts a new verse.
 ### A family
 
 Open the family's file and add a line under `children:`. Line it up exactly with the names above it.
+
+To let people find someone by a nickname, open `_data/nicknames.yml` and add a line like the ones there: the full name, a colon, then the nicknames in square brackets.
 
 ## Before you save
 

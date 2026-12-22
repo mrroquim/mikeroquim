@@ -4,8 +4,8 @@ layout: default
 {% capture total %}{% include family-count.html family=page %}{% endcapture %}{% assign total = total | strip | plus: 0 %}
 <section class="night kinpage"><div class="wrap split">
   <div><p class="back"><a href="{{ '/family/' | relative_url }}">All families</a></p>
-  <h1>{{ page.title | replace: " - ", "–" | replace: "'", "’" | escape }}</h1>
-  {% if total > 10 %}<div class="finder"><label for="who">Find a name</label><input id="who" type="search" autocomplete="off"><output id="found" for="who">{{ total }} names</output></div>{% endif %}</div>
+  <h1>{% assign words = page.title | replace: " - ", "–" | replace: "'", "’" | escape | split: " " %}{% for w in words %}{% if w contains "–" %}<span class="joined">{{ w }}</span>{% else %}{{ w }}{% endif %}{% unless forloop.last %}{{ " " }}{% endunless %}{% endfor %}</h1>
+  {% if total > 10 %}<div class="finder"><label for="who">Find a name</label><input id="who" type="search" autocomplete="off"><output id="found" for="who">{{ total }} names</output></div>{% include nicknames.html %}{% endif %}</div>
   {% assign slug = page.url | replace: "/family/", "" | replace: "/", "" %}{% include star-map.html family=page slug=slug %}
 </div></section>
 <section class="kin"><div class="wrap">

@@ -28,7 +28,42 @@ test('a diamond on the announcement strip opens its announcement', async ({ page
   await dot.click();
   await expect(dot).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('.note h3')).toHaveText(title);
-  // the chosen diamond stands out from every color of diamond around it
-  const fill = el => getComputedStyle(el, '::before').backgroundColor, chosen = await dot.evaluate(fill);
-  for (const kind of ['birthday', 'farewell', 'trip', 'gathering']) expect(contrast(chosen, await page.locator(`.dot.${kind}[aria-pressed=false]`).first().evaluate(fill)), `chosen beside ${kind}`).toBeGreaterThan(3);
+  // the chosen diamond keeps its color, and has a ring that no other diamond has
+  const look = el => { const s = getComputedStyle(el, '::before'); return { fill: s.backgroundColor, ring: s.outlineStyle === 'none' ? null : s.outlineColor }; }, kind = (await dot.getAttribute('class')).split(' ').pop();
+  const chosen = await dot.evaluate(look), key = await page.locator(`.key .${kind}`).evaluate(el => getComputedStyle(el, '::before').backgroundColor);
+  expect(chosen.fill).toBe(key);
+  expect(chosen.ring, 'a ring around the chosen diamond').toBeTruthy();
+  expect(contrast(chosen.ring, await page.evaluate(() => getComputedStyle(document.body).backgroundColor))).toBeGreaterThan(3);
+  expect((await page.locator('.dot[aria-pressed=false]').evaluateAll(els => els.map(el => getComputedStyle(el, '::before').outlineStyle))).filter(s => s !== 'none')).toEqual([]);
+});
+
+for (const address of ['/mikeroquim/', '/mikeroquim/cookbook/']) test(`recipes to come open across the whole width: ${address}`, async ({ page, problems }) => {
+  await page.goto(address);
+  const box = q => page.locator(q).evaluate(el => { const b = el.getBoundingClientRect(); return { left: Math.round(b.left), right: Math.round(b.right), top: b.top + scrollY, bottom: b.bottom + scrollY }; });
+  const more = page.getByRole('button', { name: 'Recipes to come' }), list = page.locator('#dishes');
+  await expect(more).toHaveAttribute('aria-expanded', 'false'); await expect(list).toBeHidden();
+  const tile = await box('.plates li:has(button)');
+  await more.click();
+  await expect(more).toHaveAttribute('aria-expanded', 'true'); await expect(list).toBeVisible();
+  const open = await box('#dishes'), grid = await box('.plates');
+  expect([open.left, open.right]).toEqual([grid.left, grid.right]);
+  expect(open.top).toBeGreaterThanOrEqual(tile.bottom);
+  expect((await box('.plates li:has(button)')).bottom, 'the plates stay where they were').toBeCloseTo(tile.bottom, 0);
+  expect(await faintText(page)).toEqual([]);
+  await more.click(); await expect(list).toBeHidden();
+});
+
+test('the home page leads to the whole cookbook', async ({ page, problems }) => {
+  await page.goto('/mikeroquim/');
+  const link = page.locator('.cook a[href$="/mikeroquim/cookbook/"]');
+  await expect(link).toBeVisible();
+  await page.goto(await link.getAttribute('href'));
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Cookbook');
+});
+
+test('the way to the family sky is on the first screen of the home page', async ({ page, problems, isMobile }) => {
+  test.skip(isMobile, 'on a phone the chart fills the first screen');
+  await page.goto('/mikeroquim/');
+  const button = await page.getByRole('link', { name: 'Open the whole family sky' }).boundingBox();
+  expect(button.y + button.height).toBeLessThanOrEqual(page.viewportSize().height);
 });

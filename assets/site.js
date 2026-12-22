@@ -24,6 +24,9 @@ const shortener = (all, mark) => {
     return (parent && !many ? w[0] : w.join(' ')) + tail;
   };
 };
+// Does what someone typed fit this name? Each word may be part of the full name or of a nickname from _data/nicknames.yml, so "Mike Roquim" and "Michael Glenn Jr." both fit
+const nicknames = JSON.parse((document.getElementById('nicknames') || {}).textContent || '{}');
+const fits = (name, typed) => { const known = [name, ...(nicknames[name] || [])].join(' ').toLowerCase(); return typed.split(/\s+/).every(w => known.includes(w)); };
 const everyone = f => [...(f.founders || []).flatMap(c => c.names), ...(f.branches || []).flatMap(b => [b.parent, b.spouse, ...(b.children || [])]), ...(f.children || [])].filter(Boolean);
 
 /* ---------- Drawing the sky ---------- */
@@ -105,7 +108,7 @@ const charts = $$('.skymap').map((svg, id) => {
     const elders = groups.length ? f.founders.map(c => duo(c.names)) : [];
     const node = (g, p, r, i, words, y) => { small.push({ g, p }); stars += line([0, 0], p, words ? 84 : 48, r > 14 && words ? 62 : 24); const m = at(-40, 21); stars += `<g class="one" data-i="${i}" tabindex="0" role="button" aria-label="${esc(g.names.join(' and '))}">${g.names[1] ? `<circle class="orbit" cx="${n1(p[0])}" cy="${n1(p[1])}" r="21"/>` + starAt([p[0] + m[0], p[1] + m[1]], 8.3, g.names[1]) : ''}${starAt(p, r, g.names[0], g.me)}<text class="${g.me ? 'me' : ''}" x="${n1(p[0])}" y="${n1(p[1] + y)}" dy="${y < 0 ? 0 : '.8em'}" text-anchor="middle">${esc(g.short.join(' & '))}</text></g>`; };
     elders.forEach((e, i) => node(e, at(-90 + (i - (elders.length - 1) / 2) * 76, 214), 15, small.length, true, i % 2 ? -34 : 30));
-    const n = root.kids.length; root.kids.forEach((k, i) => node({ names: [k.name], short: [k.short], me: k.me, child: true }, at(90 + ((n - 1) / 2 - i) * (elders.length ? 84 : n > 2 ? 104 : 96), 184), k.me ? 20 : 16, small.length, false, 26));
+    const n = root.kids.length; root.kids.forEach((k, i) => node({ names: [k.name], short: [k.short], me: k.me, child: true }, at(90 + ((n - 1) / 2 - i) * (elders.length ? 84 : n > 2 ? 104 : 96), elders.length ? 168 : 184), k.me ? 20 : 16, small.length, false, 26));
     stars += `<text class="root-name${root.me ? ' me' : ''}" y="-52" text-anchor="middle">${esc(root.short.join(' & '))}</text>`;
   }
   svg.setAttribute('viewBox', '-335 -335 670 670');
@@ -114,6 +117,9 @@ const charts = $$('.skymap').map((svg, id) => {
   const world = svg.querySelector('.world'), names = $$('.rim-name', svg); if (big) $$('.branch', svg).forEach((el, i) => hook(groups[i], el));
   let cam = { x: 0, y: 0, s: 1 }, active = -1, over = null, busy = false, run = 0, leaving;
   const show = () => { world.setAttribute('transform', `scale(${cam.s.toFixed(3)}) translate(${n1(-cam.x)} ${n1(-cam.y)})`); svg.style.setProperty('--px', 670 / (svg.clientWidth || 600) / cam.s); svg.style.setProperty('--rim', 670 / (svg.clientWidth || 600)); };
+  // On a small chart the names are always shown: one that would cross the edge moves in, just enough to fit
+  const labels = big ? [] : $$('.one text', svg).map(el => ({ el, x: +el.getAttribute('x') }));
+  const tuck = () => { if (cam.s === 1) labels.forEach(({ el, x }) => { const b = el.getBBox(), high = Math.max(Math.abs(b.y), Math.abs(b.y + b.height)), room = Math.max(0, Math.sqrt(Math.max(0, 278 ** 2 - high ** 2)) - b.width / 2); el.setAttribute('x', n1(Math.min(room, Math.max(-room, x)))); }); };
   const say = () => {
     const g = big ? groups[active] : (small[active] || {}).g, k = over;
     caption.innerHTML = !g ? rest : k ? `<b>${esc(k.name)}</b> Child of ${esc(g.names.join(' and '))}` : g.child ? `<b>${esc(g.names[0])}</b> Child of ${esc(root.names.join(' and '))}` : `<b>${esc(g.names.join(' and '))}</b> ${g.kids.length ? g.kids.length + (g.kids.length === 1 ? ' child' : ' children') : ''}`;
@@ -151,7 +157,7 @@ const charts = $$('.skymap').map((svg, id) => {
   svg.addEventListener('focusin', e => { const el = e.target.closest('[data-i]'); if (el && el.matches(':focus-visible')) go(+el.dataset.i); });
   svg.addEventListener('focusout', e => { if (!svg.contains(e.relatedTarget) && !svg.matches(':hover') && !touch) go(-1); });
   svg.addEventListener('keydown', e => { if (e.key === 'Escape') go(-1); if (e.key === 'Enter' || e.key === ' ') { const el = e.target.closest('[data-i]'); if (el) { e.preventDefault(); go(+el.dataset.i); } } });
-  new ResizeObserver(show).observe(svg); show();
+  const fit = () => { show(); tuck(); }; new ResizeObserver(fit).observe(svg); fit(); document.fonts.ready.then(tuck); // the site's own letters may be wider
   return { go, find: hit => { if (!big) return; const is = groups.map((g, i) => [...g.names, ...g.kids.map(k => k.name)].some(hit) ? i : -1).filter(i => i >= 0); go(is.length === 1 ? is[0] : -1); } };
 });
 
@@ -160,7 +166,7 @@ const field = document.getElementById('who');
 if (field) {
   const found = document.getElementById('found'), names = $$('.kin [data-n]');
   field.addEventListener('input', () => {
-    const q = field.value.trim().toLowerCase(), has = n => !!q && n.toLowerCase().includes(q), hit = e => has(e.dataset.n);
+    const q = field.value.trim().toLowerCase(), has = n => !!q && fits(n, q), hit = e => has(e.dataset.n);
     $$('.skymap [data-n]').concat(names).forEach(e => e.classList.toggle('hit', hit(e))); document.body.classList.toggle('finding', !!q);
     const n = names.filter(hit).length; found.textContent = q ? n + (n === 1 ? ' match' : ' matches') : names.length + ' names'; charts[0] && charts[0].find(has);
   });
@@ -310,7 +316,7 @@ if (stage) {
   const box = document.getElementById('sky-who'), count = document.getElementById('sky-found'); let hits = [], n = 0;
   const visit = () => { const h = hits[n]; zoomTo(h.g); point(h.k || null); count.textContent = hits.length === 1 ? '1 match' : `${n + 1} of ${hits.length}`; };
   box.addEventListener('input', () => { const q = box.value.trim().toLowerCase(), seen = []; hits = []; n = 0; if (q.length < 2) { count.textContent = ''; return open(null); }
-    const all = [...clans.map(c => c.root), ...groups]; all.forEach(g => { g.names.forEach(m => { if (m.toLowerCase().includes(q)) { hits.push({ g }); seen.push(m); } }); }); all.forEach(g => g.kids.forEach(k => { if (k.el && k.name.toLowerCase().includes(q) && !seen.some(m => same(m, k.name))) { hits.push({ g, k }); seen.push(k.name); } })); hits = hits.filter((h, i) => hits.findIndex(o => o.g === h.g && o.k === h.k) === i);
+    const all = [...clans.map(c => c.root), ...groups]; all.forEach(g => { g.names.forEach(m => { if (fits(m, q)) { hits.push({ g }); seen.push(m); } }); }); all.forEach(g => g.kids.forEach(k => { if (k.el && fits(k.name, q) && !seen.some(m => same(m, k.name))) { hits.push({ g, k }); seen.push(k.name); } })); hits = hits.filter((h, i) => hits.findIndex(o => o.g === h.g && o.k === h.k) === i);
     if (hits.length) visit(); else { count.textContent = 'No match'; open(null); } });
   box.form.addEventListener('submit', e => { e.preventDefault(); if (hits.length) { n = (n + 1) % hits.length; visit(); } });
   build(); home(true); document.fonts.ready.then(() => { if (cam === rested && !active) home(true); }); // the site's own letters may make a card taller
@@ -330,6 +336,10 @@ $$('.plate').forEach(svg => {
   }
   svg.querySelector('.food').innerHTML = food.map(([k, x, y, s, r]) => `<use href="${svg.dataset.art}#${k}" x="-24" y="-24" width="48" height="48" transform="translate(${x} ${y}) rotate(${r}) scale(${s})"/>`).join('');
 });
+
+/* ---------- Recipes to come: open the list below the plates ---------- */
+const toCome = document.querySelector('.to-come');
+if (toCome) toCome.addEventListener('click', () => { const list = document.getElementById('dishes'); list.hidden = !list.hidden; toCome.setAttribute('aria-expanded', !list.hidden); });
 
 /* ---------- Old announcements: a strip of months, one diamond each ---------- */
 const strip = document.getElementById('strip');
