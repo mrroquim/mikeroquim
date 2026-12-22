@@ -26,6 +26,7 @@ If Mike's request includes any of these, leave it out, put a marker such as `[ph
 | Poem | `_poems/<name>.md` | `title`, optional `by`; a line of `quote` shows on the home page. Line breaks are kept |
 | Family | `_families/<name>.md` | `founders`, `branches` (`parent`, `spouse`, `children`) or `children`, optional `photo` and `photo_description` |
 | Nicknames | `_data/nicknames.yml` | What the family search also understands. The full name is spelled as in the family files. Same rule as any name: only with Mike's word |
+| Someone who passed away | `_data/passed_away.yml` | One full name per line; a cross then follows the name wherever the family tree shows it. Matched like people on the family sky. Never put a cross in a family file, and add no dates. Only when Mike asks |
 | Dishes with no recipe | `_data/dishes.yml` | A dish disappears from the site once a recipe has the same title |
 | Plate drawings | `_data/plates.yml` | Optional. A recipe not listed gets a plate made from its ingredients |
 | Ingredient pictures | `_data/ingredient_icons.yml` | Chosen by matching words in the ingredient. New drawings go in `assets/ingredients.svg` |

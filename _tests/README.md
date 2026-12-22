@@ -8,6 +8,7 @@ GitHub runs these checks on every pull request and on every commit to main. They
 | `theme.spec.js` | The dark-mode switch works, is remembered, and fits in the header |
 | `features.spec.js` | Finding a name or a couple, ticking an ingredient, opening an announcement and the recipes to come (with and without scripts), and the home page's ways to the cookbook and the family sky |
 | `family-pages.spec.js` | On every family page, names fit inside the chart, and joined surnames stay on one line. Where the page has a search box, nicknames can be searched |
+| `passed-away.spec.js` | Everyone in `_data/passed_away.yml` is in the family tree and has a cross, on the charts and in the lists, and nobody else does |
 | `links.spec.js` | Every link inside the site leads somewhere |
 | `sky.spec.js` | The family sky draws, finds a name, nickname or couple, and opens a couple's card |
 | `sky-layout.spec.js` | On the family sky, parents sit above their children, names don't overlap, lines stay faint, and the card covers nothing |

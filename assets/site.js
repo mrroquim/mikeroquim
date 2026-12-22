@@ -24,12 +24,20 @@ const shortener = (all, mark) => {
     return (parent && !many ? w[0] : w.join(' ')) + tail;
   };
 };
+const parts = n => { const w = plain(n).replace(END, '').split(' '); return { end: (plain(n).match(END) || [''])[0].trim().replace('.', ''), first: w[0], last: w[w.length - 1], mid: w.slice(1, -1) }; };
+// "Dr. Martin L. Roquim" and "Dr. Martin Limson Roquim" are one person
+const same = (a, b) => { if (a === b) return true; const p = parts(a), q = parts(b); return p.end === q.end && p.first === q.first && p.last === q.last && p.mid.every((m, i) => !q.mid[i] || m[0] === q.mid[i][0]); };
+// The people in _data/passed_away.yml have a cross after their name. In a drawing it is a letter of its own; elsewhere the style sheet adds it
+const CROSS = '\u271d\ufe0e', passedAway = JSON.parse((document.getElementById('passed-away') || {}).textContent || 'null') || [], gone = n => passedAway.some(m => same(m, n));
+const drawn = (n, text) => esc(text) + (gone(n) ? `<tspan class="cross">\u00a0${CROSS}</tspan>` : ''), written = n => gone(n) ? `<span class="passed">${esc(n)}</span>` : esc(n);
+// for screen readers, beside the label of a star
+const gently = names => { const who = names.filter(gone); return who.length ? ` aria-description="${esc(who.join(' and '))} passed away"` : ''; };
 // Does what someone typed fit this name? Each word may be part of the full name or of a nickname from _data/nicknames.yml, so "Mike Roquim" and "Michael Glenn Jr." both fit
 const nicknames = JSON.parse((document.getElementById('nicknames') || {}).textContent || '{}');
 const fits = (name, typed) => { const known = [name, ...(nicknames[name] || [])].join(' ').toLowerCase(); return typed.split(/\s+/).every(w => known.includes(w)); };
 // The names, of one person or of a couple, that fit what was typed. "Mike & Melinda" and "Mike and Melinda" fit a couple when each half fits one of the two
 const fitting = (names, typed) => {
-  const [one, two] = typed.split(/\s*&\s*|\s+and(?:\s+|$)/).filter(Boolean), [a, b] = names;
+  const [one, two] = typed.replace(/\s*\u271d\ufe0e?/g, '').split(/\s*&\s*|\s+and(?:\s+|$)/).filter(Boolean), [a, b] = names;
   if (!one) return [];
   if (!two) return names.filter(n => fits(n, one));
   return b && (fits(a, one) && fits(b, two) || fits(a, two) && fits(b, one)) ? names : [];
@@ -76,17 +84,17 @@ function layRing(groups, [cx, cy], start, sweep, rnd) {
 const fan = (g, way = g.mid) => { const n = g.kids.length, spread = Math.min(236, (n < 4 ? 62 : 48) * (n - 1)); g.kids.forEach((k, i) => { const a = way + (n > 1 ? (i / (n - 1) - .5) * spread : 0); k.fan = at(a, n < 4 ? 86 : i % 2 ? 116 : 76); k.up = k.fan[1] < -22; }); };
 const about = g => g.names.join(' and ') + (g.kids.length ? '. Children: ' + g.kids.map(k => k.name).join(', ') : '');
 // both names of a couple, each on its own so that one can light up without the other
-const duoText = (g, mark) => g.short.map((n, i) => `<tspan data-who="${i}"${mark && g.names[i] === mark ? ' class="me"' : ''}>${esc(n)}</tspan>`).join(' &amp; ');
+const duoText = (g, mark) => g.short.map((n, i) => `<tspan data-who="${i}"${mark && g.names[i] === mark ? ' class="me"' : ''}>${drawn(g.names[i], n)}</tspan>`).join(' &amp; ');
 // web: dotted lines from child to child, only for show
 const couple = (g, i, web = true) => {
   const mate = at(g.mid + 140, 21), side = Math.abs(Math.cos(g.mid * RAD)) > .55, up = g.way ? g.way > 0 : !side && Math.sin(g.mid * RAD) > 0;
   let s = g.from ? line(g.from, g.home, 48, 26, 'stem') : '', dots = '';
   g.kids.forEach((k, j) => { s += `<line class="link kin-line"/>`; if (web && j) dots += line(g.kids[j - 1].p0, k.p0, 13, 13, 'web'); });
-  s += dots + g.kids.map(k => starAt(k.p0, k.r, k.name, k.me, `<text y="${n1((k.up ? -1 : 1) * k.r * 1.25)}" dy="${k.up ? '-.3em' : '.95em'}" text-anchor="middle">${esc(k.short)}</text>`)).join('');
+  s += dots + g.kids.map(k => starAt(k.p0, k.r, k.name, k.me, `<text y="${n1((k.up ? -1 : 1) * k.r * 1.25)}" dy="${k.up ? '-.3em' : '.95em'}" text-anchor="middle">${drawn(k.name, k.short)}</text>`)).join('');
   if (g.names[1]) s += `<circle class="orbit" cx="${n1(g.home[0])}" cy="${n1(g.home[1])}" r="21"/>` + starAt([g.home[0] + mate[0], g.home[1] + mate[1]], 8.3, g.names[1], false, '', 1);
   s += starAt(g.home, 15, g.names[0], g.me, '', 0);
   s += `<text class="pa" x="${n1(g.home[0] - (side ? Math.sign(Math.cos(g.mid * RAD)) * 18 : 0))}" y="${n1(g.home[1] + (up ? -28 : 28))}" dy="${up ? '-.2em' : '.85em'}" text-anchor="middle">${duoText(g)}</text>`;
-  return `<g class="branch" data-i="${i}" tabindex="0" role="button" aria-label="${esc(about(g))}">${s}</g>`;
+  return `<g class="branch" data-i="${i}" tabindex="0" role="button" aria-label="${esc(about(g))}"${gently([...g.names, ...g.kids.map(k => k.name)])}>${s}</g>`;
 };
 // open: 0 at rest, 1 fanned out. size: how far the fan reaches
 const place = (g, open, size = 1) => {
@@ -98,7 +106,7 @@ const place = (g, open, size = 1) => {
 };
 const hook = (g, el) => { g.el = el; g.lines = $$('.kin-line', el); const s = $$('.star', el); g.kids.forEach((k, j) => k.el = s[j]); place(g, 0); };
 const rimName = (g, id) => { const low = Math.sin(g.mid * RAD) > .1, a = at(g.mid + (low ? 1 : -1) * 45, 305), b = at(g.mid + (low ? -1 : 1) * 45, 305);
-  return `<path id="${id}" fill="none" d="M${a.map(n1)}A305 305 0 0 ${low ? 0 : 1} ${b.map(n1)}"/><text class="rim-name"><textPath href="#${id}" startOffset="50%" text-anchor="middle"><tspan dy="${low ? '.72em' : 0}">${esc(g.short[0])}</tspan></textPath></text>`; };
+  return `<path id="${id}" fill="none" d="M${a.map(n1)}A305 305 0 0 ${low ? 0 : 1} ${b.map(n1)}"/><text class="rim-name"><textPath href="#${id}" startOffset="50%" text-anchor="middle"><tspan dy="${low ? '.72em' : 0}">${drawn(g.names[0], g.short[0])}</tspan></textPath></text>`; };
 const angleGap = (a, b) => Math.abs(((a - b) % 360 + 540) % 360 - 180);
 const near = (list, x, y, reach) => list.reduce((w, n) => { const d = Math.hypot(n.p[0] - x, n.p[1] - y); return d < reach && (!w || d < w.d) ? { ...n, d } : w; }, null);
 
@@ -114,10 +122,10 @@ const charts = $$('.skymap').map((svg, id) => {
   else {
     // small families: the couple in the middle, their parents above, their children below
     const elders = groups.length ? f.founders.map(c => duo(c.names)) : [];
-    const node = (g, p, r, i, words, y) => { small.push({ g, p }); stars += line([0, 0], p, words ? 84 : 48, r > 14 && words ? 62 : 24); const m = at(-40, 21); stars += `<g class="one" data-i="${i}" tabindex="0" role="button" aria-label="${esc(g.names.join(' and '))}">${g.names[1] ? `<circle class="orbit" cx="${n1(p[0])}" cy="${n1(p[1])}" r="21"/>` + starAt([p[0] + m[0], p[1] + m[1]], 8.3, g.names[1]) : ''}${starAt(p, r, g.names[0], g.me)}<text class="${g.me ? 'me' : ''}" x="${n1(p[0])}" y="${n1(p[1] + y)}" dy="${y < 0 ? 0 : '.8em'}" text-anchor="middle">${esc(g.short.join(' & '))}</text></g>`; };
+    const node = (g, p, r, i, words, y) => { small.push({ g, p }); stars += line([0, 0], p, words ? 84 : 48, r > 14 && words ? 62 : 24); const m = at(-40, 21); stars += `<g class="one" data-i="${i}" tabindex="0" role="button" aria-label="${esc(g.names.join(' and '))}"${gently(g.names)}>${g.names[1] ? `<circle class="orbit" cx="${n1(p[0])}" cy="${n1(p[1])}" r="21"/>` + starAt([p[0] + m[0], p[1] + m[1]], 8.3, g.names[1]) : ''}${starAt(p, r, g.names[0], g.me)}<text class="${g.me ? 'me' : ''}" x="${n1(p[0])}" y="${n1(p[1] + y)}" dy="${y < 0 ? 0 : '.8em'}" text-anchor="middle">${g.names.map((n, j) => drawn(n, g.short[j])).join(' &amp; ')}</text></g>`; };
     elders.forEach((e, i) => node(e, at(-90 + (i - (elders.length - 1) / 2) * 76, 214), 15, small.length, true, i % 2 ? -34 : 30));
     const n = root.kids.length; root.kids.forEach((k, i) => node({ names: [k.name], short: [k.short], me: k.me, child: true }, at(90 + ((n - 1) / 2 - i) * (elders.length ? 84 : n > 2 ? 104 : 96), elders.length ? 168 : 184), k.me ? 20 : 16, small.length, false, 26));
-    stars += `<text class="root-name${root.me ? ' me' : ''}" y="-52" text-anchor="middle">${esc(root.short.join(' & '))}</text>`;
+    stars += `<text class="root-name${root.me ? ' me' : ''}" y="-52" text-anchor="middle">${root.names.map((n, j) => drawn(n, root.short[j])).join(' &amp; ')}</text>`;
   }
   svg.setAttribute('viewBox', '-335 -335 670 670');
   svg.innerHTML = (glows ? '' : GLOWS) + art.base + `<g clip-path="url(#disc-edge)"><g class="world">${art.sky}<g class="couple" data-n="${esc(root.names.join(' '))}">${eclipse()}</g>${stars}</g></g>` + art.rim + rims; glows = true;
@@ -130,7 +138,7 @@ const charts = $$('.skymap').map((svg, id) => {
   const tuck = () => { if (cam.s === 1) labels.forEach(({ el, x }) => { const b = el.getBBox(), high = Math.max(Math.abs(b.y), Math.abs(b.y + b.height)), room = Math.max(0, Math.sqrt(Math.max(0, (DISC - 6) ** 2 - high ** 2)) - b.width / 2); el.setAttribute('x', n1(Math.min(room, Math.max(-room, x)))); }); };
   const say = () => {
     const g = big ? groups[active] : (small[active] || {}).g, k = over;
-    caption.innerHTML = !g ? rest : k ? `<b>${esc(k.name)}</b> Child of ${esc(g.names.join(' and '))}` : g.child ? `<b>${esc(g.names[0])}</b> Child of ${esc(root.names.join(' and '))}` : `<b>${esc(g.names.join(' and '))}</b> ${g.kids.length ? g.kids.length + (g.kids.length === 1 ? ' child' : ' children') : ''}`;
+    caption.innerHTML = !g ? rest : k ? `<b>${written(k.name)}</b> Child of ${g.names.map(written).join(' and ')}` : g.child ? `<b>${written(g.names[0])}</b> Child of ${root.names.map(written).join(' and ')}` : `<b>${g.names.map(written).join(' and ')}</b> ${g.kids.length ? g.kids.length + (g.kids.length === 1 ? ' child' : ' children') : ''}`;
   };
   const point = k => { if (k === over) return; over = k; if (big) groups.forEach(g => g.kids.forEach(q => q.el.classList.toggle('on', q === k))); say(); };
   const go = i => {
@@ -169,6 +177,9 @@ const charts = $$('.skymap').map((svg, id) => {
   return { go, find: hit => { if (!big) return; const is = groups.map((g, i) => [...g.names, ...g.kids.map(k => k.name)].some(hit) ? i : -1).filter(i => i >= 0); go(is.length === 1 ? is[0] : -1); } };
 });
 
+/* ---------- Family page: a cross in the list for those who passed away ---------- */
+$$('.kin [data-n]').forEach(e => e.classList.toggle('passed', gone(e.dataset.n)));
+
 /* ---------- Family page: find a name, in the list and in the sky ---------- */
 const field = document.getElementById('who');
 if (field) {
@@ -187,9 +198,6 @@ if (field) {
 const stage = document.getElementById('sky');
 if (stage) {
   const files = JSON.parse(document.getElementById('families').textContent), mark = files[0].highlight, short = shortener(files.flatMap(everyone), mark);
-  const parts = n => { const w = plain(n).replace(END, '').split(' '); return { end: (plain(n).match(END) || [''])[0].trim().replace('.', ''), first: w[0], last: w[w.length - 1], mid: w.slice(1, -1) }; };
-  // "Dr. Martin L. Roquim" and "Dr. Martin Limson Roquim" are one person
-  const same = (a, b) => { if (a === b) return true; const p = parts(a), q = parts(b); return p.end === q.end && p.first === q.first && p.last === q.last && p.mid.every((m, i) => !q.mid[i] || m[0] === q.mid[i][0]); };
   const pairs = [], pairOf = n => pairs.find(g => g.names.some(m => same(m, n)));
   const join = (names, kids, file) => {
     let g = pairOf(names[0]) || (names[1] && pairOf(names[1])); if (!g) pairs.push(g = { names: [], kids: [], files: [] });
@@ -223,7 +231,7 @@ if (stage) {
       art += `<g transform="translate(${x} ${y})">${d.base}${d.sky}${d.rim}${ring.map(g => rimName(g, 'sky-rim' + id++)).join('')}<text class="clan-name" y="-345" text-anchor="middle">${esc(c.title.replace(' - ', '–'))}</text></g>`;
       Object.assign(root, { home: [x, y], mid: 0, sun: true });
       if (i < 2 && middle) tie(root, middle, [x, y], M, 48, 30);
-      stars += `<g class="couple" data-sun="${i}" tabindex="0" role="button" aria-label="${esc(about(root))}" transform="translate(${x} ${y})">${eclipse()}<text class="pa" y="50" dy=".8em" text-anchor="middle">${duoText(root)}</text></g>`;
+      stars += `<g class="couple" data-sun="${i}" tabindex="0" role="button" aria-label="${esc(about(root))}"${gently([...root.names, ...root.kids.map(k => k.name)])} transform="translate(${x} ${y})">${eclipse()}<text class="pa" y="50" dy=".8em" text-anchor="middle">${duoText(root)}</text></g>`;
     });
     if (middle) {
       const put = (g, p, mid) => { Object.assign(g, { home: p, mid, from: null, still: true }); };
@@ -235,11 +243,11 @@ if (stage) {
       alone.forEach((k, i) => { k.p0 = tall ? [M[0] + 200, M[1] + 60 + i * 70] : [M[0] + (i - (alone.length - 1) / 2) * 150, M[1] + 265]; k.r = 11; k.still = true; });
       [middle, ...own.map(k => k.own), ...own.flatMap(k => k.own.parents)].filter((g, i, a) => a.indexOf(g) === i && g.home).forEach(g => {
         const solo = g.kids.filter(k => k.still); let s = '';
-        solo.forEach(k => { s += line(g.home, k.p0, 26, k.r * 1.6) + starAt(k.p0, k.r, k.name, k.me, `<text y="${n1(k.r * 1.3)}" dy=".95em" text-anchor="middle">${esc(k.short)}</text>`); });
+        solo.forEach(k => { s += line(g.home, k.p0, 26, k.r * 1.6) + starAt(k.p0, k.r, k.name, k.me, `<text y="${n1(k.r * 1.3)}" dy=".95em" text-anchor="middle">${drawn(k.name, k.short)}</text>`); });
         const m = at(-40, 21), side = g.home[0] < M[0] ? -1 : g.home[0] > M[0] ? 1 : 0, label = g === middle ? (tall ? [-30, 0, 'end', '.35em'] : [0, -30, 'middle', '-.2em']) : g.inlaw ? (tall ? [side * 62, -28, side < 0 ? 'start' : 'end', '0'] : [0, -30, 'middle', '-.2em']) : tight && side ? [0, 28, 'middle', '.85em'] : [side * 30, 0, side < 0 ? 'end' : 'start', '.35em'];
         if (g.names[1]) s += `<circle class="orbit" cx="${n1(g.home[0])}" cy="${n1(g.home[1])}" r="21"/>` + starAt([g.home[0] + m[0], g.home[1] + m[1]], 8.3, g.names[1], false, '', 1);
         s += starAt(g.home, g.me ? 18 : 15, g.names[0], g.me, '', 0) + `<text class="pa" x="${n1(g.home[0] + label[0])}" y="${n1(g.home[1] + label[1])}" dy="${label[3]}" text-anchor="${label[2]}">${duoText(g, mark)}</text>`;
-        groups.push(g); stars += `<g class="branch still" data-i="${groups.length - 1}" tabindex="0" role="button" aria-label="${esc(about(g))}">${s}</g>`;
+        groups.push(g); stars += `<g class="branch still" data-i="${groups.length - 1}" tabindex="0" role="button" aria-label="${esc(about(g))}"${gently([...g.names, ...g.kids.map(k => k.name)])}>${s}</g>`;
       });
     }
     bounds = tall ? [-60, -40, 820, 2060] : [40, 125, 1960 + extra, 770]; const rnd = random('far'); let far = '';
@@ -268,7 +276,7 @@ if (stage) {
     const deep = Math.max(...hang.map(([y, px]) => y * s + px)); fly({ x: (l + r) / 2, y: ((t * s - 56 + deep) / 2 + (h - room) / 2) / s, s }, now ? 0 : 700); rested = cam; };
   const cardText = (g, k) => {
     const who = k ? [k.name] : g.names, up = k ? [g] : g.parents, kids = k ? (k.own ? k.own.kids : []) : g.kids, f = g.clan || g.files[g.files.length - 1];
-    return `<h2>${who.map(esc).join(' and ')}</h2><div class="folk">` + (up.length ? `<p><b>${k ? 'Child of' : g.names.length > 1 && up.length > 1 ? 'Children of' : esc(g.names.find(n => up[0].kids.some(q => same(q.name, n))) || '') + ', child of'}</b> ${up.map(u => esc(u.names.join(' and '))).join('; and ')}</p>` : '') + (kids.length ? `<p class="kids"><b>Children</b> ${kids.map(q => esc(q.name)).join(', ')}</p>` : '') + `</div><p><a href="${esc(f.url)}">Open ${/'s /.test(f.title) ? '' : 'the '}${esc(f.title.replace(' - ', '–').replace(/'/g, '’'))}</a></p>`;
+    return `<h2>${who.map(written).join(' and ')}</h2><div class="folk">` + (up.length ? `<p><b>${k ? 'Child of' : g.names.length > 1 && up.length > 1 ? 'Children of' : written(g.names.find(n => up[0].kids.some(q => same(q.name, n))) || '') + ', child of'}</b> ${up.map(u => u.names.map(written).join(' and ')).join('; and ')}</p>` : '') + (kids.length ? `<p class="kids"><b>Children</b> ${kids.map(q => written(q.name)).join(', ')}</p>` : '') + `</div><p><a href="${esc(f.url)}">Open ${/'s /.test(f.title) ? '' : 'the '}${esc(f.title.replace(' - ', '–').replace(/'/g, '’'))}</a></p>`;
   };
   const say = () => { card.innerHTML = active ? cardText(active, over) : hint; card.classList.toggle('bar', !!active); };
   // Lights up a couple's children where they stand as grown-ups: their own star and name, not the person they married, and the line to them.
