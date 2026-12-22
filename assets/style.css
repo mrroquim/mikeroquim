@@ -65,6 +65,8 @@ nav a[aria-current]{text-decoration:underline;text-decoration-color:var(--sun);t
 .branch:not(.still) .star:not(.me) text,.branch:not(.still) .pa{opacity:0}.branch.on .star text,.branch.on .pa,.close .branch .star text,.close .branch .pa{opacity:1!important}
 .zoomed .branch:not(.on),.zoomed .one:not(.on){opacity:.28}.branch.on .link{opacity:1;stroke:#fff;stroke-width:1.8}.branch.on .web{opacity:0}
 .branch.on .pa,#sky .branch.on .pa,#sky .couple.on .pa{fill:var(--yellow)}
+/* On the family sky a line is faint until its family opens */
+#sky .link{opacity:.42}#sky .branch.on .link:not(.stem),#sky .link.lit{opacity:1}#sky.zoomed .kin .link:not(.lit){opacity:.28}
 /* An open couple lights up their children wherever they stand (.lit), inside a family that is otherwise dim (.kin) */
 .zoomed .branch.kin{opacity:1}.zoomed .branch.kin>:not(.lit):not(.pa),#sky.zoomed .stem:not(.lit),#sky.zoomed .rim-name:not(.lit):not(.on){opacity:.28}
 .zoomed .kin .pa,.zoomed .kin .pa :not(.lit){fill-opacity:.28;stroke-opacity:.28}.zoomed .kin .pa .lit{fill-opacity:1;stroke-opacity:1}
@@ -80,9 +82,12 @@ body:has(.skypage){display:flex;flex-direction:column;height:100vh;height:100dvh
 .skypage :focus-visible{outline-color:var(--sun)}.skypage svg :focus-visible{outline:none}
 .skyhead{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:.9rem clamp(1.25rem,3vw,2.5rem);border-bottom:1px solid #4a4c78}.skyhead h1{font-size:clamp(2rem,3.4vw,3rem)}.skyhead form{display:grid;grid-template-columns:auto auto 14rem;gap:.9rem;align-items:center}.skyhead output{order:-1}
 .skyhead label{font-weight:600}.skyhead input{font:400 1.125rem var(--sans);color:var(--ink);background:var(--card);border:0;border-radius:.35rem;padding:.65rem .9rem;width:100%}
-#card{position:absolute;left:clamp(1.25rem,3vw,2.5rem);bottom:1.5rem;width:min(25rem,calc(100% - 2.5rem));background:var(--card);color:var(--ink);border-radius:.35rem;padding:1.1rem 1.25rem;line-height:1.4}
-#card.aside{left:auto;right:clamp(1.25rem,3vw,2.5rem);bottom:5.25rem}
-#card h2{font-size:1.375rem;letter-spacing:-.01em;line-height:1.2}#card p+p,#card h2+p{margin-top:.5rem}#card a{font-weight:600}
+#card{position:absolute;left:clamp(1.25rem,3vw,2.5rem);bottom:1.5rem;max-width:calc(100% - 2.5rem);background:var(--card);color:var(--ink);border-radius:.35rem;padding:.9rem 1.25rem;line-height:1.4}
+/* The title of a chart stays clear of the names around its rim, which keep their size */
+#sky .clan-name{transform:translateY(calc(40px - 26px*var(--rim)))}
+/* An open family: one low, wide card along the bottom, beside the zoom buttons */
+#card.bar{right:calc(clamp(1.25rem,3vw,2.5rem) + 15rem);max-width:none;display:grid;grid-template:"name folk" auto "link folk" 1fr/minmax(0,2fr) minmax(0,3fr);gap:.4rem 2rem}#card h2{grid-area:name}#card .folk{grid-area:folk}
+#card h2{font-size:1.375rem;letter-spacing:-.01em;line-height:1.2}#card p+p{margin-top:.4rem}#card a{font-weight:600}
 .zoom{position:absolute;right:clamp(1.25rem,3vw,2.5rem);bottom:1.5rem;display:flex;gap:.5rem}.zoom button{font:600 1.5rem/1 var(--sans);min-width:3rem;height:3rem;color:var(--ink);background:var(--card);border:0;border-radius:.35rem;cursor:pointer}.zoom .all{font-size:1.0625rem;padding:0 1.1rem}.zoom button:hover{background:var(--yellow);color:var(--deep)}
 
 .finder{display:grid;grid-template-columns:minmax(0,14rem) auto;gap:.5rem 1rem;align-items:center;justify-content:start;margin-top:2rem}
@@ -174,7 +179,8 @@ footer{background:var(--navy);color:var(--soft)}footer .wrap{display:flex;flex-w
 .log article,.fresh article{grid-template-columns:minmax(0,1fr)}.albums ul{grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}.albums li{padding:.6rem}
 .poem .wrap{padding-block:3rem 4rem}.heart{width:11rem;margin-bottom:6.5rem}.poem.page .heart{margin-bottom:2rem}.poem.page .heart .ln:first-child{display:none}
 .split,.hello{grid-template-columns:minmax(0,1fr)}.chart{order:-1}.kinpage .chart{order:0}}
-@media(max-width:52rem){.skymap{width:calc(100% + 1.5rem);max-width:none;margin-inline:-.75rem}.skyhead{padding:.6rem 1.25rem}.skyhead h1{font-size:1.5rem;white-space:nowrap}.skyhead form{grid-template-columns:minmax(0,11rem);gap:.2rem}.skyhead label{font-size:1rem;line-height:1.2}.skyhead output{order:0;font-size:1rem;line-height:1.2}.skyhead output:empty{display:none}#card.aside{left:0;right:0;bottom:0}.zoom button:not(.all){display:none}.skymap .branch text,.skymap .one text{font-size:calc(clamp(13.5px,3.87vw,15px)*var(--px))}#card .kids{display:none}#card{left:0;right:0;bottom:0;width:100%;border-radius:0;padding:1rem 1.25rem;font-size:1.0625rem;max-height:42%;overflow:auto}.zoom{bottom:auto;top:1rem;right:1.25rem;flex-direction:column}.zoom .all{padding:0;width:3rem;font-size:.9375rem;line-height:1.05}}
+@media(max-width:52rem){.skymap{width:calc(100% + 1.5rem);max-width:none;margin-inline:-.75rem}.skyhead{padding:.6rem 1.25rem}.skyhead h1{font-size:1.5rem;white-space:nowrap}.skyhead form{grid-template-columns:minmax(0,11rem);gap:.2rem}.skyhead label{font-size:1rem;line-height:1.2}.skyhead output{order:0;font-size:1rem;line-height:1.2}.skyhead output:empty{display:none}.zoom button:not(.all){display:none}.skymap .branch text,.skymap .one text{font-size:calc(clamp(13.5px,3.87vw,15px)*var(--px))}#card .kids{display:none}#card,#card.bar{display:block;left:0;right:0;bottom:0;max-width:none;border-radius:0;padding:1rem 1.25rem;font-size:1.0625rem;max-height:42%;overflow:auto}#card>*+*{margin-top:.5rem}.zoom{bottom:auto;top:1rem;right:1.25rem;flex-direction:column}.zoom .all{padding:0;width:3rem;font-size:.9375rem;line-height:1.05}}
+@media(min-width:52rem) and (max-height:52rem){.skyhead{padding-block:.5rem}.skyhead h1{font-size:2rem}.skyhead input{padding-block:.45rem}#card,.zoom{bottom:1rem}#card{padding-block:.7rem}}
 @media(max-width:26rem){h1{font-size:12.4vw}}
 @media(max-width:46rem){header nav{order:1;width:100%}}
 @media(max-width:40rem){nav{gap:0 .5rem;width:100%;justify-content:space-between;font-size:clamp(.875rem,4.2vw,1.0625rem);letter-spacing:-.01em}.dish .wrap{grid-template-columns:minmax(0,1fr);padding-top:1.5rem}.dish .plate{justify-self:center;max-width:15rem}.plates.small{grid-template-columns:repeat(2,minmax(0,1fr))}.steps li{padding-left:4.25rem}.steps li::before,.steps li::after{left:.4rem}}
