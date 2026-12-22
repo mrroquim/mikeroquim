@@ -1,4 +1,4 @@
-const { test, expect } = require('./helpers');
+const { test, expect, contrast, faintText } = require('./helpers');
 
 test.afterEach(({ problems }) => { expect(problems).toEqual([]); });
 
@@ -10,6 +10,7 @@ test('the family page finds a name in the list and in the chart', async ({ page,
   await expect(page.locator('#found')).toHaveText(/^\d+ match(es)?$/);
   await expect(page.locator('.kinfolk .hit').last()).toHaveText(name);
   await expect(page.locator('.skymap .hit').first()).toBeAttached();
+  expect(await faintText(page), 'names too faint to read while searching').toEqual([]);
 });
 
 test('an ingredient can be ticked off', async ({ page, problems }) => {
@@ -27,4 +28,7 @@ test('a diamond on the announcement strip opens its announcement', async ({ page
   await dot.click();
   await expect(dot).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('.note h3')).toHaveText(title);
+  // the chosen diamond stands out from every color of diamond around it
+  const fill = el => getComputedStyle(el, '::before').backgroundColor, chosen = await dot.evaluate(fill);
+  for (const kind of ['birthday', 'farewell', 'trip', 'gathering']) expect(contrast(chosen, await page.locator(`.dot.${kind}[aria-pressed=false]`).first().evaluate(fill)), `chosen beside ${kind}`).toBeGreaterThan(3);
 });

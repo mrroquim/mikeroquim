@@ -8,9 +8,9 @@ const random = text => { let seed = [...text].reduce((a, c) => (a * 31 + c.charC
 
 /* ---------- Light and dark ----------
    The page's head has already set the right one. This works the switch, and keeps up when the device changes or an earlier page is shown again. */
-const skySwitch = document.querySelector('.sky-switch'), sky = choice => { setSky(choice); skySwitch.setAttribute('aria-checked', document.documentElement.dataset.theme === 'dark'); };
-skySwitch.addEventListener('click', () => sky(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'));
-darkDevice.addEventListener('change', () => sky()); addEventListener('pageshow', e => { if (e.persisted) sky(); }); sky();
+const themeSwitch = document.querySelector('.theme-switch'), themeAndSwitch = choice => { setTheme(choice); themeSwitch.setAttribute('aria-checked', document.documentElement.dataset.theme === 'dark'); };
+themeSwitch.addEventListener('click', () => themeAndSwitch(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'));
+darkDevice.addEventListener('change', () => themeAndSwitch()); addEventListener('pageshow', e => { if (e.persisted) themeAndSwitch(); }); themeAndSwitch();
 
 /* ---------- Names ---------- */
 const END = /\s+(Jr\.?|Sr\.?|I{2,3}|IV)$/, plain = n => n.replace(/^(Dr|Engr|Mr|Mrs|Ms)\.\s+/, '');

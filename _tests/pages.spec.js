@@ -1,5 +1,4 @@
-const { AxeBuilder } = require('@axe-core/playwright');
-const { test, expect, pages, files } = require('./helpers');
+const { test, expect, pages, files, faintText } = require('./helpers');
 
 test('the build has pages, and none of the test files', () => {
   expect(pages).toContain('/mikeroquim/');
@@ -16,7 +15,6 @@ for (const url of pages) {
 
   test(`${url} has text that is easy to read`, async ({ page, problems }) => {
     await page.goto(url);
-    const { violations } = await new AxeBuilder({ page }).withRules(['color-contrast']).analyze();
-    expect(violations.flatMap(v => v.nodes.map(n => `${n.html.slice(0, 90)}: ${n.any[0].message}`)), `low contrast on ${url}`).toEqual([]);
+    expect(await faintText(page), `low contrast on ${url}`).toEqual([]);
   });
 }
