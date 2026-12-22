@@ -26,6 +26,7 @@ The file `AGENTS.md` tells the assistant how the site works and what to leave ou
 | Poems | `_poems` folder |
 | Families | `_families` folder |
 | Nicknames the family search understands | `_data/nicknames.yml` |
+| People who have passed away | `_data/passed_away.yml` |
 | Cookbook introduction | `cookbook.md` |
 | List of dishes with no recipe yet | `_data/dishes.yml` |
 
@@ -88,6 +89,14 @@ Melinda Rabanal Remolete: [Mel, Biday]
 ```
 
 Spell the full name exactly as it is in the family's file, or the nickname won't find anyone.
+
+To put a small cross beside the name of someone who has passed away, open `_data/passed_away.yml` and add a line like this one: a dash, a space, then the full name.
+
+```
+- Dr. Martin Limson Roquim
+```
+
+One line is enough, even when the person is in several family files. To take the cross away, delete the line.
 
 ## Before you save
 

@@ -8,4 +8,4 @@ layout: default
   <div id="card" aria-live="polite"></div>
   <div class="zoom"><button type="button" data-zoom="1.45" aria-label="Zoom in">+</button><button type="button" data-zoom="0.69" aria-label="Zoom out">−</button><button type="button" data-zoom="0" class="all">Show all</button></div></div>
 </div>
-{% include nicknames.html %}<script type="application/json" id="families">[{% for f in families %}{% unless forloop.first %},{% endunless %}{"title":{{ f.title | jsonify }},"url":{{ f.url | relative_url | jsonify }},"founders":{{ f.founders | jsonify }},"branches":{{ f.branches | jsonify }},"children":{{ f.children | jsonify }},"highlight":{{ f.highlight | jsonify }}}{% endfor %}]</script>
+{% include nicknames.html %}{% include passed-away.html %}<script type="application/json" id="families">[{% for f in families %}{% unless forloop.first %},{% endunless %}{"title":{{ f.title | jsonify }},"url":{{ f.url | relative_url | jsonify }},"founders":{{ f.founders | jsonify }},"branches":{{ f.branches | jsonify }},"children":{{ f.children | jsonify }},"highlight":{{ f.highlight | jsonify }}}{% endfor %}]</script>

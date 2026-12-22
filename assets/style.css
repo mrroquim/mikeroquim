@@ -71,6 +71,8 @@ nav a[aria-current]{text-decoration:underline;text-decoration-color:var(--sun);t
 .branch.on .pa,#sky .branch.on .pa,#sky .couple.on .pa{fill:var(--yellow)}
 /* On the family sky a line is faint until its family opens */
 #sky .link{opacity:.42}#sky .branch.on .link:not(.stem),#sky .link.lit{opacity:1}#sky.zoomed .kin .link:not(.lit){opacity:.28}
+/* Someone who passed away. The words after the slash are for screen readers */
+.passed::after{content:"\a0\271d\fe0e";content:"\a0\271d\fe0e" / " (passed away)"}
 /* An open couple lights up their children wherever they stand (.lit), inside a family that is otherwise dim (.kin) */
 .zoomed .branch.kin{opacity:1}.zoomed .branch.kin>:not(.lit):not(.pa),#sky.zoomed .stem:not(.lit),#sky.zoomed .rim-name:not(.lit):not(.on){opacity:.28}
 .zoomed .kin .pa,.zoomed .kin .pa :not(.lit){fill-opacity:.28;stroke-opacity:.28}.zoomed .kin .pa .lit{fill-opacity:1;stroke-opacity:1}
