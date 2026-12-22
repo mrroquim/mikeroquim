@@ -1,5 +1,6 @@
 const fs = require('fs'), path = require('path');
 const { test: base, expect } = require('@playwright/test');
+const { AxeBuilder } = require('@axe-core/playwright');
 
 const BUILT = path.join(__dirname, 'built');
 const files = fs.readdirSync(BUILT, { recursive: true }).map(f => f.split(path.sep).join('/'));
@@ -20,4 +21,12 @@ const test = base.extend({
   },
 });
 
-module.exports = { test, expect, pages, files };
+// WCAG contrast between two computed colors, such as rgb(10, 10, 74): 1 is none, 21 is black on white.
+const contrast = (...colors) => {
+  const [a, b] = colors.map(c => { const [r, g, b] = c.match(/[\d.]+/g).map(v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }); return .2126 * r + .7152 * g + .0722 * b; }).sort((x, y) => y - x);
+  return (a + .05) / (b + .05);
+};
+// Text on the page as it stands that is too faint to read.
+const faintText = async page => (await new AxeBuilder({ page }).withRules(['color-contrast']).analyze()).violations.flatMap(v => v.nodes.map(n => `${n.html.slice(0, 90)}: ${n.any[0].message}`));
+
+module.exports = { test, expect, pages, files, contrast, faintText };

@@ -6,6 +6,12 @@ const at = (a, r) => [r * Math.cos(a * RAD), r * Math.sin(a * RAD)], mix = (a, b
 const ease = t => 1 - (1 - t) ** 3;
 const random = text => { let seed = [...text].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7); return () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 2 ** 32; };
 
+/* ---------- Light and dark ----------
+   The page's head has already set the right one. This works the switch, and keeps up when the device changes or an earlier page is shown again. */
+const themeSwitch = document.querySelector('.theme-switch'), themeAndSwitch = choice => { setTheme(choice); themeSwitch.setAttribute('aria-checked', document.documentElement.dataset.theme === 'dark'); };
+themeSwitch.addEventListener('click', () => themeAndSwitch(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'));
+darkDevice.addEventListener('change', () => themeAndSwitch()); addEventListener('pageshow', e => { if (e.persisted) themeAndSwitch(); }); themeAndSwitch();
+
 /* ---------- Names ---------- */
 const END = /\s+(Jr\.?|Sr\.?|I{2,3}|IV)$/, plain = n => n.replace(/^(Dr|Engr|Mr|Mrs|Ms)\.\s+/, '');
 // "Dr. Martin Limson Roquim" -> "Martin", "John Jay Roquim" -> "John Jay"
