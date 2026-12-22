@@ -41,3 +41,8 @@ If Mike's request includes any of these, leave it out, put a marker such as `[ph
 - The round star charts are drawn by `assets/site.js` from the family files. Adding a name to a file adds its star. Pointing at or tapping a couple zooms in and fans out their children.
 - `/family/sky/` joins every family file into one sky. People are matched by first name, last name, middle initial and Jr./Sr./III, so spell a person the same way in each file.
 - Check changes at phone width. Mike's visitors include older relatives, so keep text large and high in contrast.
+
+## Checks
+
+- GitHub builds the site and opens every page on each pull request and each commit to main. `_tests/README.md` says what is checked and how to run it: `npm test` inside `_tests`.
+- Run the checks before opening a pull request, and add to them when the site gains something that could break.
