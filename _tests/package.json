@@ -1,0 +1,12 @@
+{
+  "name": "site-checks",
+  "private": true,
+  "scripts": {
+    "build": "RUBYOPT='-Eutf-8 -W0' bundle exec jekyll build --strict_front_matter --source .. --destination built/mikeroquim",
+    "check": "playwright test",
+    "test": "npm run build && npm run check"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0"
+  }
+}
